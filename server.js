@@ -1,17 +1,22 @@
 import express from "express";
 import dotenv from "dotenv";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 dotenv.config();
 if (process.env.NODE_ENV === "production") {
-  const renderSecrets = dotenv.parse(readFileSync("/etc/secrets/klen-personal-ai", "utf8"));
-  for (const [key, value] of Object.entries(renderSecrets)) {
-    if (key.endsWith("_API_KEY") && !process.env[key]) {
-      process.env[key] = value;
+  const renderSecretFile = "/etc/secrets/klen-personal-ai";
+  if (existsSync(renderSecretFile)) {
+    const renderSecrets = dotenv.parse(readFileSync(renderSecretFile, "utf8"));
+    for (const [key, value] of Object.entries(renderSecrets)) {
+      if (key.endsWith("_API_KEY") && !process.env[key]) {
+        process.env[key] = value;
+      }
     }
+  } else {
+    console.warn(`Render Secret File not found at ${renderSecretFile}; provider keys must be set as Render environment variables.`);
   }
 }
 
