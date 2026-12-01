@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="description" content="Your personal AI workspace. Ask once and get the fastest available answer from your connected AI providers.">
+  <title>Klen — Personal AI</title>
+  <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Klen home">
+        <span class="brand-mark"><svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg></span>
+        <span class="brand-name">klen</span>
+      </a>
+      <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span> New chat <kbd>⌘ K</kbd></button>
+
+      <div class="section-heading">YOUR SPACE</div>
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchChats" type="search" placeholder="Search conversations">
+        <kbd>/</kbd>
+      </label>
+      <div id="chatList" class="chat-list" aria-label="Conversation history"></div>
+
+      <div class="network">
+        <div class="section-heading network-heading">AI NETWORK <button id="refreshProviders" class="icon-button" title="Refresh providers" aria-label="Refresh providers">↻</button></div>
+        <div id="providerList" class="provider-list"><p class="muted small">Checking your providers…</p></div>
+      </div>
+      <div class="sidebar-footer">
+        <span class="privacy-icon" aria-hidden="true">◉</span>
+        <div><strong>Your AI, your rules</strong><small>Chats are saved in this browser</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="menuToggle" class="icon-button menu-toggle" aria-label="Open menu">☰</button>
+        <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
+        <div class="top-actions">
+          <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
+          <button id="signOut" class="sign-out" type="button" hidden>Sign out</button>
+        </div>
+      </header>
+
+      <section class="workspace">
+        <div id="welcome" class="welcome">
+          <div class="floating-logo" aria-hidden="true">
+            <svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg>
+          </div>
+          <p class="overline">KLEN INTELLIGENCE</p>
+          <h1>Think bigger.<br><span>Move faster.</span></h1>
+          <p class="welcome-copy">One place for your thinking, creating, and getting things done.<br>The right intelligence, ready in a moment.</p>
+          <div class="hero-product" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+          </div>
+          <div class="suggestions">
+            <button data-prompt="Help me think through an idea I'm working on."><span>✳</span><b>Think through an idea</b><small>Explore, plan, and make progress</small></button>
+            <button data-prompt="Explain a complicated topic in a simple, clear way."><span>⌘</span><b>Learn something new</b><small>Clear answers, without the jargon</small></button>
+            <button data-prompt="Help me write a polished message. Ask me what it's about first."><span>↗</span><b>Write something</b><small>Start with a blank page</small></button>
+          </div>
+        </div>
+        <section id="conversation" class="conversation" aria-live="polite"></section>
+      </section>
+
+      <form id="chatForm" class="composer">
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div class="composer-box">
+          <div id="attachmentPreview" class="attachment-preview" aria-label="Selected attachments" hidden></div>
+          <textarea id="message" rows="1" maxlength="12000" placeholder="Ask anything..." aria-label="Your message"></textarea>
+          <div class="composer-tools">
+            <div class="attachment-tools">
+              <button id="attachFiles" class="attachment-button" type="button" aria-label="Attach images, PDFs, or text files">
+                <span aria-hidden="true">＋</span> Files
+              </button>
+              <button id="openCamera" class="attachment-button" type="button" aria-label="Take a photo">
+                <span aria-hidden="true">◎</span> Camera
+              </button>
+              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain,text/csv,application/json,.md,.txt,.csv,.json" multiple hidden>
+              <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+            </div>
+            <div class="tool-group">
+              <span class="network-indicator"><i></i> <span id="connectedCount">Finding AI providers</span></span>
+              <label class="provider-select-label" for="providerChoice">·</label>
+              <select id="providerChoice" aria-label="Choose an AI provider or model">
+                <option value="fastest">Fastest available</option>
+              </select>
+            </div>
+            <div class="send-tools"><span class="keyboard-hint">Enter to send</span><button id="send" class="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button></div>
+          </div>
+        </div>
+        <p id="privacy" class="composer-disclaimer">Files go with this message. Fastest mode may send it to multiple providers; usage may incur charges.</p>
+      </form>
+    </main>
+  </div>
+  <section id="authGate" class="auth-gate" aria-labelledby="authTitle" hidden>
+    <form id="authForm" class="auth-card">
+      <div class="auth-mark"><svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg></div>
+      <p class="overline">PRIVATE WORKSPACE</p>
+      <h2 id="authTitle">Welcome back.</h2>
+      <p class="auth-copy">Enter your site password to continue to your personal AI.</p>
+      <label class="auth-label" for="authPassword">SITE PASSWORD</label>
+      <input id="authPassword" type="password" autocomplete="current-password" maxlength="256" required>
+      <p id="authError" class="auth-error" role="alert" hidden></p>
+      <button id="authSubmit" class="auth-submit" type="submit">Continue <span aria-hidden="true">→</span></button>
+      <small>Your chats stay in this browser.</small>
+    </form>
+  </section>
+  <div id="mobileOverlay" class="mobile-overlay"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
