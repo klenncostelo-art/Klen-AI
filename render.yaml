@@ -2,6 +2,7 @@ services:
   - type: web
     name: klen-personal-ai
     runtime: node
+    plan: free
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
