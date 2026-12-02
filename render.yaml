@@ -19,6 +19,8 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
+      - key: ONEAIAPIKEY_API_KEY
+        sync: false
       - key: XAI_API_KEY
         sync: false
       - key: DEEPSEEK_API_KEY

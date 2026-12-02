@@ -1,4 +1,5 @@
 const KLEN_MARK_SVG = '<svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg>';
+const ANONYMOUS_MARK_SVG = '<svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>';
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "klen-personal-ai:chats:v1";
 const MAX_ATTACHMENTS = 4;
@@ -250,7 +251,9 @@ function appendMessage(role, content, metadata, attachmentNames = []) {
   if (role === "assistant") {
     const avatar = document.createElement("div");
     avatar.className = "assistant-avatar";
-    avatar.innerHTML = KLEN_MARK_SVG;
+    avatar.innerHTML = document.body.classList.contains("anonymous-mode")
+      ? ANONYMOUS_MARK_SVG
+      : KLEN_MARK_SVG;
     row.append(avatar);
   }
 
@@ -436,6 +439,7 @@ function renderProviders() {
   const matchingOption = Array.from(elements.providerChoice.options)
     .find(option => option.value === previousProvider && !option.disabled);
   elements.providerChoice.value = matchingOption ? previousProvider : "fastest";
+  syncAnonymousMode();
 
   if (selectedAttachments.length && automatic.disabled) {
     showNotice("Connect Gemini or Anthropic to read images and PDFs. Text files work with any connected provider.");
@@ -535,10 +539,37 @@ function closeMobileSidebar() {
   elements.overlay.classList.remove("visible");
 }
 
+function syncAnonymousMode() {
+  const active = elements.providerChoice.value === "oneai";
+  document.body.classList.toggle("anonymous-mode", active);
+  $(".brand").setAttribute("aria-label", active ? "Anonymous home" : "Klen home");
+  $("#welcomeOverline").textContent = active ? "ANONYMOUS INTELLIGENCE" : "KLEN INTELLIGENCE";
+  document.title = active ? "Anonymous — Klen" : "Klen — Personal AI";
+  document.querySelector('meta[name="theme-color"]').content = active ? "#000000" : "#090b10";
+  document.querySelectorAll(".assistant-avatar").forEach(avatar => {
+    avatar.innerHTML = active ? ANONYMOUS_MARK_SVG : KLEN_MARK_SVG;
+  });
+}
+
+elements.providerChoice.addEventListener("change", syncAnonymousMode);
+
 elements.form.addEventListener("submit", event => {
   event.preventDefault();
   const value = elements.message.value;
   if (!value.trim() && !selectedAttachments.length) return;
+  if (value.trim().toLowerCase() === "/anonymous" && !selectedAttachments.length) {
+    const anonymousProvider = providers.find(provider => provider.name === "oneai");
+    if (!anonymousProvider?.ready) {
+      showNotice("Anonymous mode isn't connected. Set ONEAIAPIKEY_API_KEY on the server, then refresh providers.");
+      return;
+    }
+    elements.providerChoice.value = "oneai";
+    syncAnonymousMode();
+    elements.message.value = "";
+    elements.message.style.height = "auto";
+    showNotice("Anonymous (OneAI) selected. It will stay selected until you choose another provider.");
+    return;
+  }
   elements.message.value = "";
   elements.message.style.height = "auto";
   sendMessage(value, selectedAttachments.slice());

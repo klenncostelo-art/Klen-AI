@@ -376,3 +376,52 @@ kbd { border-color: #282d38; background: #11141a; color: #777d89; }
   .notice { margin-bottom: 7px; font-size: 10px; }
   .auth-gate { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
 }
+
+.anonymous-mark, .anonymous-wordmark { display: none; }
+.anonymous-mark { width: 100%; height: 100%; padding: 14%; box-sizing: border-box; }
+.anonymous-mark .mask-outline, .anonymous-mark .mask-detail { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.anonymous-mark .mask-outline { stroke-width: 4; }
+.anonymous-mark .mask-detail { stroke-width: 3.2; }
+
+.anonymous-mode { color-scheme: dark; background: #000; }
+.anonymous-mode .layout { background: #000; }
+.anonymous-mode .sidebar { background: #030303; border-color: #1b1b1b; }
+.anonymous-mode .brand-mark { border: 1px solid #343434; background: #080808; color: #f5f5f5; box-shadow: none; animation: none; }
+.anonymous-mode .brand-mark::after { display: none; }
+.anonymous-mode .brand-mark .klen-mark,
+.anonymous-mode .brand-name .klen-wordmark { display: none; }
+.anonymous-mode .brand-mark .anonymous-mark,
+.anonymous-mode .brand-name .anonymous-wordmark,
+.anonymous-mode .floating-logo .anonymous-mark { display: block; }
+.anonymous-mode .brand-name { color: #f4f4f4; font-size: 13px; letter-spacing: 1.4px; }
+.anonymous-mode .section-heading { color: #777; }
+.anonymous-mode .new-chat,
+.anonymous-mode .provider-item { border-color: #242424; background: #0a0a0a; }
+.anonymous-mode .search-box,
+.anonymous-mode .search-box:focus-within { border-color: #222; background: #090909; }
+.anonymous-mode .chat-row:hover,
+.anonymous-mode .chat-row.active { background: #111; }
+.anonymous-mode .topbar { border-color: #191919; background: #000e; }
+.anonymous-mode .topbar::after { background: #eee; box-shadow: 0 0 10px #ffffff66; }
+.anonymous-mode .breadcrumb strong { color: #eee; }
+.anonymous-mode .welcome::before { background: radial-gradient(circle, #14141466 0, transparent 70%); }
+.anonymous-mode .overline { color: #aaa; }
+.anonymous-mode .welcome h1 span { color: #fff; }
+.anonymous-mode .floating-logo { border-color: #292929; background: #050505; color: #f5f5f5; box-shadow: 0 28px 70px #000; }
+.anonymous-mode .floating-logo .klen-mark { display: none; }
+.anonymous-mode .suggestions button { border-color: #222; background: linear-gradient(145deg, #101010, #050505); }
+.anonymous-mode .suggestions button:hover,
+.anonymous-mode .suggestions button:focus-visible { border-color: #555; background: #141414; }
+.anonymous-mode .suggestions button > span,
+.anonymous-mode .suggestions b { color: #eee; }
+.anonymous-mode .message-user .message-body { border-color: #262626; background: #111; }
+.anonymous-mode .assistant-avatar { border: 1px solid #303030; background: #080808; color: #f5f5f5; box-shadow: none; }
+.anonymous-mode .message-text,
+.anonymous-mode .message-user .message-text { color: #e6e6e6; }
+.anonymous-mode .source-check { background: #181818; color: #ddd; }
+.anonymous-mode .composer-box { border-color: #242424; background: linear-gradient(145deg, #101010, #050505); }
+.anonymous-mode .composer-box:focus-within { border-color: #555; }
+.anonymous-mode .send-button { background: #f2f2f2; color: #050505; }
+.anonymous-mode .send-button:hover { background: #fff; }
+.anonymous-mode .notice { border-color: #383838; background: #111; color: #ddd; }
+.anonymous-mode .sidebar-footer { border-color: #1b1b1b; }

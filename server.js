@@ -360,6 +360,13 @@ const providers = [
     }
   }),
   openAiCompatible({
+    name: "oneai",
+    label: "Anonymous (OneAI)",
+    model: process.env.ONEAIAPIKEY_MODEL || "claude-sonnet-5-5",
+    key: "ONEAIAPIKEY_API_KEY",
+    url: "https://api.oneaiapikey.com/v1/chat/completions"
+  }),
+  openAiCompatible({
     name: "xai",
     label: "xAI (Grok)",
     model: process.env.XAI_MODEL || "grok-4.7",
