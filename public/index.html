@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080a10">
+  <meta name="theme-color" content="#fff1f7">
   <meta name="description" content="Your personal AI workspace. Ask once and get the fastest available answer from your connected AI providers.">
   <title>klen — Personal AI</title>
   <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
@@ -51,7 +51,6 @@
         <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
         <div class="top-actions">
           <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
-          <button id="signOut" class="sign-out" type="button" hidden>Sign out</button>
         </div>
       </header>
 
@@ -108,19 +107,6 @@
       </form>
     </main>
   </div>
-  <section id="authGate" class="auth-gate" aria-labelledby="authTitle" hidden>
-    <form id="authForm" class="auth-card">
-      <div class="auth-mark"><img src="/klen-logo-light.png" alt="" class="brand-logo"></div>
-      <p class="overline">PRIVATE WORKSPACE</p>
-      <h2 id="authTitle">Welcome back.</h2>
-      <p class="auth-copy">Enter your site password to continue to your personal AI.</p>
-      <label class="auth-label" for="authPassword">SITE PASSWORD</label>
-      <input id="authPassword" type="password" autocomplete="current-password" maxlength="256" required>
-      <p id="authError" class="auth-error" role="alert" hidden></p>
-      <button id="authSubmit" class="auth-submit" type="submit">Continue <span aria-hidden="true">→</span></button>
-      <small>Your chats stay in this browser.</small>
-    </form>
-  </section>
   <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
     <div class="settings-header">
       <div><p class="overline">YOUR WORKSPACE</p><h2 id="settingsTitle">Settings</h2></div>

@@ -25,12 +25,6 @@ const elements = {
   providerChoice: $("#providerChoice"),
   providerList: $("#providerList"),
   notice: $("#notice"),
-  authGate: $("#authGate"),
-  authForm: $("#authForm"),
-  authPassword: $("#authPassword"),
-  authError: $("#authError"),
-  authSubmit: $("#authSubmit"),
-  signOut: $("#signOut"),
   editNotice: $("#editNotice"),
   settings: $("#settingsDialog")
 };
@@ -42,8 +36,6 @@ let selectedAttachments = [];
 let isSending = false;
 let generationController = null;
 let pendingEditIndex = null;
-let authRequired = false;
-let authenticated = false;
 
 function loadChats() {
   try {
@@ -600,31 +592,10 @@ async function refreshProviders() {
   }
 }
 
-function showAuthGate(show) {
-  elements.authGate.hidden = !show;
-  elements.signOut.hidden = !authRequired || !authenticated;
-  if (show) elements.authPassword.focus();
-}
-
 async function initialize() {
   renderChats();
   renderConversation();
-
-  try {
-    const response = await fetch("/api/auth");
-    if (!response.ok) throw new Error("Could not check site access.");
-    const auth = await response.json();
-    authRequired = auth.required;
-    authenticated = auth.authenticated;
-    if (authRequired && !authenticated) {
-      showAuthGate(true);
-      return;
-    }
-    showAuthGate(false);
-    await refreshProviders();
-  } catch {
-    showNotice("Couldn't connect to the local server.");
-  }
+  await refreshProviders();
 }
 
 function renderProviders() {
@@ -855,7 +826,7 @@ function syncAnonymousMode() {
   $(".brand").setAttribute("aria-label", active ? "Anonymous home" : "klen home");
   $("#welcomeOverline").textContent = active ? "ANONYMOUS INTELLIGENCE" : "KLEN CORE · PERSONAL INTELLIGENCE";
   document.title = active ? "Anonymous — klen" : "klen — Personal AI";
-  document.querySelector('meta[name="theme-color"]').content = active ? "#000000" : "#080a10";
+  document.querySelector('meta[name="theme-color"]').content = active ? "#000000" : "#fff1f7";
   document.querySelectorAll(".assistant-avatar").forEach(avatar => {
     avatar.innerHTML = active ? ANONYMOUS_MARK_SVG : KLEN_MARK_SVG;
   });
@@ -896,46 +867,6 @@ elements.fileInput.addEventListener("change", async () => {
 elements.cameraInput.addEventListener("change", async () => {
   await addSelectedFiles(elements.cameraInput.files);
   elements.cameraInput.value = "";
-});
-
-elements.authForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  elements.authError.hidden = true;
-  elements.authSubmit.disabled = true;
-  try {
-    const response = await fetch("/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password: elements.authPassword.value })
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      elements.authError.textContent = data.error || "Unable to sign in.";
-      elements.authError.hidden = false;
-      return;
-    }
-    elements.authPassword.value = "";
-    authenticated = true;
-    showAuthGate(false);
-    clearNotice();
-    await refreshProviders();
-  } catch {
-    elements.authError.textContent = "Couldn't reach the sign-in service.";
-    elements.authError.hidden = false;
-  } finally {
-    elements.authSubmit.disabled = false;
-  }
-});
-
-elements.signOut.addEventListener("click", async () => {
-  try {
-    const response = await fetch("/api/logout", { method: "POST" });
-    if (!response.ok) throw new Error("Sign out failed.");
-    authenticated = false;
-    showAuthGate(true);
-  } catch {
-    showNotice("Couldn't sign out. Please try again.");
-  }
 });
 
 elements.message.addEventListener("keydown", event => {

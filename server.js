@@ -1,7 +1,6 @@
 import express from "express";
 import dotenv from "dotenv";
 import { existsSync, readFileSync } from "node:fs";
-import { createHmac, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,61 +24,16 @@ const PORT = Number(process.env.PORT) || 3000;
 const REQUEST_TIMEOUT_MS = Math.max(1000, Number(process.env.REQUEST_TIMEOUT_MS) || 25000);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_PRODUCTION = process.env.NODE_ENV === "production";
-const SITE_PASSWORD = process.env.SITE_PASSWORD || "";
-const SESSION_SECRET = process.env.SESSION_SECRET || "";
-const AUTH_ENABLED = Boolean(SITE_PASSWORD && SESSION_SECRET);
-const SESSION_COOKIE = "klen_session";
-const SESSION_DURATION_SECONDS = 12 * 60 * 60;
 const MAX_ATTACHMENTS = 4;
 const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_BYTES = 6 * 1024 * 1024;
 const MAX_TEXT_ATTACHMENT_BYTES = 256 * 1024;
 const MAX_TOTAL_TEXT_ATTACHMENT_BYTES = 512 * 1024;
 
-if (IS_PRODUCTION && (!SITE_PASSWORD || SITE_PASSWORD.length < 16 || SESSION_SECRET.length < 32)) {
-  throw new Error("Production requires SITE_PASSWORD (16+ characters) and SESSION_SECRET (32+ characters).");
-}
-if (Boolean(SITE_PASSWORD) !== Boolean(SESSION_SECRET)) {
-  throw new Error("Set both SITE_PASSWORD and SESSION_SECRET, or leave both unset for local development.");
-}
-
 app.disable("x-powered-by");
 if (IS_PRODUCTION) app.set("trust proxy", 1);
 app.use(express.json({ limit: "12mb" }));
 app.use(express.static(path.join(__dirname, "public")));
-
-function safeEqual(left, right) {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
-  return leftBuffer.length === rightBuffer.length && timingSafeEqual(leftBuffer, rightBuffer);
-}
-
-function sessionSignature(expiresAt) {
-  return createHmac("sha256", SESSION_SECRET).update(expiresAt).digest("base64url");
-}
-
-function createSessionToken() {
-  const expiresAt = String(Math.floor(Date.now() / 1000) + SESSION_DURATION_SECONDS);
-  return `${expiresAt}.${sessionSignature(expiresAt)}`;
-}
-
-function isAuthenticated(req) {
-  if (!AUTH_ENABLED) return !IS_PRODUCTION;
-  const cookie = req.headers.cookie?.split(";")
-    .map(part => part.trim())
-    .find(part => part.startsWith(`${SESSION_COOKIE}=`));
-  if (!cookie) return false;
-
-  const token = cookie.slice(SESSION_COOKIE.length + 1);
-  const [expiresAt, signature] = token.split(".");
-  if (!expiresAt || !signature || Number(expiresAt) <= Math.floor(Date.now() / 1000)) return false;
-  return safeEqual(signature, sessionSignature(expiresAt));
-}
-
-function sessionCookie(token, maxAge) {
-  const secure = IS_PRODUCTION ? " Secure;" : "";
-  return `${SESSION_COOKIE}=${token}; HttpOnly; Path=/; SameSite=Strict; Max-Age=${maxAge};${secure}`;
-}
 
 function rateLimit({ limit, windowMs }) {
   const clients = new Map();
@@ -105,13 +59,6 @@ function rateLimit({ limit, windowMs }) {
     }
     return next();
   };
-}
-
-function requireAuthentication(req, res, next) {
-  if (!isAuthenticated(req)) {
-    return res.status(401).json({ error: "Enter the site password to continue." });
-  }
-  return next();
 }
 
 function validateAttachments(attachments) {
@@ -177,30 +124,9 @@ function validateAttachments(attachments) {
   });
 }
 
-const loginRateLimit = rateLimit({ limit: 5, windowMs: 15 * 60 * 1000 });
 const chatRateLimit = rateLimit({ limit: 10, windowMs: 60 * 1000 });
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
-
-app.get("/api/auth", (req, res) => {
-  res.json({ required: AUTH_ENABLED, authenticated: isAuthenticated(req) });
-});
-
-app.post("/api/login", loginRateLimit, (req, res) => {
-  if (!AUTH_ENABLED) return res.json({ authenticated: true });
-  const password = req.body?.password;
-  if (typeof password !== "string" || password.length > 256 || !safeEqual(password, SITE_PASSWORD)) {
-    return res.status(401).json({ error: "That password didn't match." });
-  }
-
-  res.set("Set-Cookie", sessionCookie(createSessionToken(), SESSION_DURATION_SECONDS));
-  return res.json({ authenticated: true });
-});
-
-app.post("/api/logout", (_req, res) => {
-  res.set("Set-Cookie", sessionCookie("", 0));
-  return res.json({ authenticated: false });
-});
 
 async function requestJson(url, options, provider, signal) {
   const controller = new AbortController();
@@ -479,7 +405,7 @@ const providers = [
 
 const providerByName = new Map(providers.map(provider => [provider.name, provider]));
 
-app.get("/api/status", requireAuthentication, (_req, res) => {
+app.get("/api/status", (_req, res) => {
   res.json({
     providers: providers.map(({ name, label, model, models, ready, supportsImages, supportsDocuments }) => ({
       name,
@@ -493,7 +419,7 @@ app.get("/api/status", requireAuthentication, (_req, res) => {
   });
 });
 
-app.post("/api/chat", requireAuthentication, chatRateLimit, async (req, res) => {
+app.post("/api/chat", chatRateLimit, async (req, res) => {
   const body = req.body || {};
   const { message, provider: requestedProvider = "fastest", history = [] } = body;
   let attachments;

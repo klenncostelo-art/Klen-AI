@@ -24,8 +24,7 @@ Conversation history is stored in your browser's local storage. Prompts and rele
 
 1. Push this project to a private GitHub repository. `.env` is ignored and must never be committed.
 2. In Render, choose **New → Blueprint**, connect the repository, and apply `render.yaml`.
-3. In the Render service's environment settings, set `SITE_PASSWORD` to a unique password of at least 16 characters. Render generates `SESSION_SECRET` from the blueprint.
-4. Add provider API keys as environment variables, or attach a Render Secret File named `klen-personal-ai` to this service with dotenv-style `KEY=value` lines. In production, the server imports only entries ending in `_API_KEY` from that file; keep passwords and session secrets in Render's environment settings. If the file is absent, the server logs a warning and falls back to environment variables.
-5. Deploy and open the Render URL. The app requires the site password, limits sign-in attempts to 5 per IP per 15 minutes, and limits chat requests to 20 per IP per minute.
+3. Add provider API keys as environment variables, or attach a Render Secret File named `klen-personal-ai` to this service with dotenv-style `KEY=value` lines. In production, the server imports only entries ending in `_API_KEY` from that file. If the file is absent, the server logs a warning and falls back to environment variables.
+4. Deploy and open the Render URL. The site and AI endpoints are public; chat requests are limited to 10 per IP per minute.
 
-The in-memory rate limits reset when the service restarts and are per instance. Sign-in is limited to 5 attempts per IP per 15 minutes; chats are limited to 10 requests per IP per minute. Do not remove the password or rate limits on a public deployment.
+Because the AI endpoints are public, visitors can use the configured provider API keys and may incur charges on your provider accounts. The in-memory chat rate limit is per IP and resets when the service restarts.
