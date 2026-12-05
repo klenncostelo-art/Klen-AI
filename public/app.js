@@ -1,4 +1,4 @@
-const KLEN_MARK_SVG = '<svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg>';
+const KLEN_MARK_SVG = '<img src="/klen-logo-light.png" alt="" class="assistant-logo">';
 const ANONYMOUS_MARK_SVG = '<svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>';
 const $ = selector => document.querySelector(selector);
 const STORAGE_KEY = "klen-personal-ai:chats:v1";
@@ -16,6 +16,7 @@ const elements = {
   form: $("#chatForm"),
   message: $("#message"),
   send: $("#send"),
+  stop: $("#stopGeneration"),
   attachmentPreview: $("#attachmentPreview"),
   attachFiles: $("#attachFiles"),
   openCamera: $("#openCamera"),
@@ -29,7 +30,9 @@ const elements = {
   authPassword: $("#authPassword"),
   authError: $("#authError"),
   authSubmit: $("#authSubmit"),
-  signOut: $("#signOut")
+  signOut: $("#signOut"),
+  editNotice: $("#editNotice"),
+  settings: $("#settingsDialog")
 };
 
 let chats = loadChats();
@@ -37,6 +40,8 @@ let activeChatId = null;
 let providers = [];
 let selectedAttachments = [];
 let isSending = false;
+let generationController = null;
+let pendingEditIndex = null;
 let authRequired = false;
 let authenticated = false;
 
@@ -46,7 +51,13 @@ function loadChats() {
     return Array.isArray(saved) ? saved.filter(chat =>
       chat && typeof chat.id === "string" && typeof chat.title === "string" &&
       Array.isArray(chat.messages)
-    ) : [];
+    ).map(chat => ({
+      ...chat,
+      messages: chat.messages.filter(message =>
+        message && ["user", "assistant"].includes(message.role) &&
+        typeof message.content === "string"
+      )
+    })) : [];
   } catch {
     return [];
   }
@@ -58,6 +69,165 @@ function saveChats() {
   } catch {
     showNotice("This browser couldn't save your chat history. You can continue chatting.");
   }
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function safeLink(destination) {
+  const value = destination.trim();
+  if (value.startsWith("#")) return value;
+  try {
+    const url = new URL(value, window.location.origin);
+    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function renderInlineMarkdown(source) {
+  const fragments = [];
+  const preserve = html => {
+    const index = fragments.push(html) - 1;
+    return `\u0000${index}\u0000`;
+  };
+  let text = source
+    .replace(/`([^`\n]+)`/g, (_match, code) => preserve(`<code>${escapeHtml(code)}</code>`))
+    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_match, label, destination, title) => {
+      const href = safeLink(destination);
+      if (!href) return escapeHtml(label);
+      const titleAttribute = title ? ` title="${escapeHtml(title)}"` : "";
+      const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return preserve(`<a href="${escapeHtml(href)}"${titleAttribute}${external}>${escapeHtml(label)}</a>`);
+    });
+
+  text = escapeHtml(text)
+    .replace(/\*\*(.+?)\*\*|__(.+?)__/g, (_match, a, b) => `<strong>${a || b}</strong>`)
+    .replace(/\*(.+?)\*|_(.+?)_/g, (_match, a, b) => `<em>${a || b}</em>`)
+    .replace(/~~(.+?)~~/g, "<del>$1</del>")
+    .replace(/\\\((.+?)\\\)/g, '<span class="math-inline">$1</span>');
+  return text.replace(/\u0000(\d+)\u0000/g, (_match, index) => fragments[Number(index)] || "");
+}
+
+function highlightCode(source) {
+  const pattern = /(\/\/[^\n]*|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:async|await|break|case|catch|class|const|continue|def|else|elif|export|extends|false|for|from|function|if|import|in|interface|let|new|null|of|print|return|self|static|throw|true|try|undefined|var|while|with|yield)\b|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*)/g;
+  let output = "";
+  let cursor = 0;
+  for (const match of source.matchAll(pattern)) {
+    output += escapeHtml(source.slice(cursor, match.index));
+    const token = match[0];
+    let tokenClass = "token-function";
+    if (/^(?:\/\/|#)/.test(token)) tokenClass = "token-comment";
+    else if (/^(?:"|'|`)/.test(token)) tokenClass = "token-string";
+    else if (/^\d/.test(token)) tokenClass = "token-number";
+    else if (/^(?:async|await|break|case|catch|class|const|continue|def|else|elif|export|extends|false|for|from|function|if|import|in|interface|let|new|null|of|print|return|self|static|throw|true|try|undefined|var|while|with|yield)$/.test(token)) tokenClass = "token-keyword";
+    output += `<span class="${tokenClass}">${escapeHtml(token)}</span>`;
+    cursor = match.index + token.length;
+  }
+  return output + escapeHtml(source.slice(cursor));
+}
+
+function renderCodeBlock(code, language) {
+  const label = language || "code";
+  return `<div class="code-block"><div class="code-toolbar"><span class="code-language">${escapeHtml(label)}</span><button class="code-copy" type="button" aria-label="Copy code">Copy code</button></div><pre><code>${highlightCode(code)}</code></pre></div>`;
+}
+
+function splitTableRow(row) {
+  return row.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(?<!\\)\|/).map(cell => cell.replace(/\\\|/g, "|").trim());
+}
+
+function isMarkdownBlock(lines, index) {
+  const line = lines[index];
+  return /^\s*(```|#{1,6}\s|>\s?|[-*_]\s*[-*_]\s*[-*_])/.test(line) ||
+    /^\s*(?:[-+*]|\d+[.)])\s+/.test(line) ||
+    (index + 1 < lines.length && line.includes("|") && /^\s*\|?\s*:?-{3,}/.test(lines[index + 1]));
+}
+
+function renderMarkdown(source) {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  const output = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index++;
+      continue;
+    }
+
+    const fence = line.match(/^\s*```([\w.+-]*)\s*$/);
+    if (fence) {
+      const codeLines = [];
+      index++;
+      while (index < lines.length && !/^\s*```\s*$/.test(lines[index])) codeLines.push(lines[index++]);
+      if (index < lines.length) index++;
+      output.push(renderCodeBlock(codeLines.join("\n"), fence[1]));
+      continue;
+    }
+
+    const heading = line.match(/^\s*(#{1,6})\s+(.+?)\s*#*\s*$/);
+    if (heading) {
+      const level = heading[1].length;
+      output.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
+      index++;
+      continue;
+    }
+
+    if (/^\s*(?:[-*_]\s*){3,}$/.test(line)) {
+      output.push("<hr>");
+      index++;
+      continue;
+    }
+
+    if (/^\s*>\s?/.test(line)) {
+      const quote = [];
+      while (index < lines.length && /^\s*>\s?/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
+      output.push(`<blockquote>${quote.map(part => `<p>${renderInlineMarkdown(part)}</p>`).join("")}</blockquote>`);
+      continue;
+    }
+
+    const listMatch = line.match(/^\s*(?:([-+*])|(\d+)[.)])\s+(.+)$/);
+    if (listMatch) {
+      const ordered = Boolean(listMatch[2]);
+      const items = [];
+      while (index < lines.length) {
+        const item = lines[index].match(/^\s*(?:([-+*])|(\d+)[.)])\s+(.+)$/);
+        if (!item || Boolean(item[2]) !== ordered) break;
+        items.push(`<li>${renderInlineMarkdown(item[3])}</li>`);
+        index++;
+      }
+      const tag = ordered ? "ol" : "ul";
+      output.push(`<${tag}>${items.join("")}</${tag}>`);
+      continue;
+    }
+
+    if (index + 1 < lines.length && line.includes("|") && /^\s*\|?\s*:?-{3,}/.test(lines[index + 1])) {
+      const headers = splitTableRow(line);
+      index += 2;
+      const rows = [];
+      while (index < lines.length && lines[index].includes("|") && lines[index].trim()) {
+        rows.push(splitTableRow(lines[index++]));
+      }
+      const head = headers.map(cell => `<th>${renderInlineMarkdown(cell)}</th>`).join("");
+      const body = rows.map(row => `<tr>${headers.map((_cell, cellIndex) => `<td>${renderInlineMarkdown(row[cellIndex] || "")}</td>`).join("")}</tr>`).join("");
+      output.push(`<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`);
+      continue;
+    }
+
+    const paragraph = [line.trim()];
+    index++;
+    while (index < lines.length && lines[index].trim() && !isMarkdownBlock(lines, index)) {
+      paragraph.push(lines[index++].trim());
+    }
+    output.push(`<p>${renderInlineMarkdown(paragraph.join(" "))}</p>`);
+  }
+  return `<div class="markdown-body">${output.join("")}</div>`;
 }
 
 function getAttachmentType(file) {
@@ -186,6 +356,7 @@ async function addSelectedFiles(fileList) {
 }
 
 function createChat() {
+  cancelEdit();
   const chat = { id: crypto.randomUUID(), title: "New chat", messages: [], updatedAt: Date.now() };
   chats.unshift(chat);
   activeChatId = chat.id;
@@ -223,6 +394,7 @@ function renderChats() {
     open.textContent = chat.title;
     open.title = chat.title;
     open.addEventListener("click", () => {
+      cancelEdit();
       activeChatId = chat.id;
       renderChats();
       renderConversation();
@@ -234,6 +406,7 @@ function renderChats() {
     remove.title = "Delete conversation";
     remove.setAttribute("aria-label", `Delete ${chat.title}`);
     remove.addEventListener("click", () => {
+      if (activeChatId === chat.id) cancelEdit();
       chats = chats.filter(item => item.id !== chat.id);
       if (activeChatId === chat.id) activeChatId = null;
       saveChats();
@@ -245,7 +418,7 @@ function renderChats() {
   }
 }
 
-function appendMessage(role, content, metadata, attachmentNames = []) {
+function appendMessage(role, content, metadata, attachmentNames = [], options = {}) {
   const row = document.createElement("article");
   row.className = `message ${role === "user" ? "message-user" : "message-assistant"}`;
   if (role === "assistant") {
@@ -259,16 +432,26 @@ function appendMessage(role, content, metadata, attachmentNames = []) {
 
   const body = document.createElement("div");
   body.className = "message-body";
+  const contentGroup = document.createElement("div");
+  contentGroup.className = "message-content";
   if (role === "assistant") {
     const label = document.createElement("div");
     label.className = "message-label";
     label.textContent = "Klen";
-    body.append(label);
+    contentGroup.append(label);
   }
   const text = document.createElement("div");
   text.className = "message-text";
-  text.textContent = content;
-  body.append(text);
+  if (options.loading) {
+    const pulse = document.createElement("span");
+    pulse.className = "thinking-pulse";
+    text.append(pulse, document.createTextNode(content));
+  } else if (role === "assistant") {
+    text.innerHTML = renderMarkdown(content);
+  } else {
+    text.textContent = content;
+  }
+  contentGroup.append(text);
 
   if (attachmentNames.length) {
     const files = document.createElement("div");
@@ -278,7 +461,7 @@ function appendMessage(role, content, metadata, attachmentNames = []) {
       file.textContent = name;
       files.append(file);
     }
-    body.append(files);
+    contentGroup.append(files);
   }
 
   if (metadata) {
@@ -294,8 +477,64 @@ function appendMessage(role, content, metadata, attachmentNames = []) {
       speed.textContent = `${(metadata.latencyMs / 1000).toFixed(1)}s`;
       source.append(speed);
     }
-    body.append(source);
+    contentGroup.append(source);
   }
+
+  if (!options.loading) {
+    const actions = document.createElement("div");
+    actions.className = "message-actions";
+    if (role === "assistant") {
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "message-action";
+      copy.textContent = "Copy response";
+      copy.setAttribute("aria-label", "Copy response");
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          copy.textContent = "Copied";
+          window.setTimeout(() => { copy.textContent = "Copy response"; }, 1400);
+        } catch {
+          showNotice("Couldn't copy the response. Check your browser clipboard permissions.");
+        }
+      });
+      actions.append(copy);
+      if (options.canRegenerate) {
+        const regenerate = document.createElement("button");
+        regenerate.type = "button";
+        regenerate.className = "message-action";
+        regenerate.textContent = "Regenerate";
+        regenerate.addEventListener("click", () => regenerateAnswer(options.messageIndex));
+        actions.append(regenerate);
+      }
+    } else if (options.canEdit) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "message-action";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => beginEdit(options.messageIndex));
+      actions.append(edit);
+    }
+
+    for (const button of text.querySelectorAll(".code-copy")) {
+      button.addEventListener("click", async () => {
+        const code = button.closest(".code-block")?.querySelector("pre code")?.textContent || "";
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = "Copied";
+          button.classList.add("copied");
+          window.setTimeout(() => {
+            button.textContent = "Copy code";
+            button.classList.remove("copied");
+          }, 1400);
+        } catch {
+          showNotice("Couldn't copy the code. Check your browser clipboard permissions.");
+        }
+      });
+    }
+    if (actions.childElementCount) contentGroup.append(actions);
+  }
+  body.append(contentGroup);
   row.append(body);
   elements.conversation.append(row);
   return row;
@@ -308,8 +547,15 @@ function renderConversation() {
   $("#currentTitle").textContent = chat?.title || "New chat";
   if (!chat) return;
 
-  for (const message of chat.messages) {
-    appendMessage(message.role, message.content, message.provider, message.attachments);
+  const lastIndex = chat.messages.length - 1;
+  const lastUserIndex = chat.messages.map(message => message.role).lastIndexOf("user");
+  for (const [index, message] of chat.messages.entries()) {
+    appendMessage(message.role, message.content, message.provider, message.attachments, {
+      messageIndex: index,
+      canEdit: message.role === "user" && !(message.attachments?.length),
+      canRegenerate: index === lastIndex && message.role === "assistant" &&
+        lastUserIndex === index - 1 && !(chat.messages[lastUserIndex]?.attachments?.length)
+    });
   }
   scrollToLatest();
 }
@@ -446,6 +692,46 @@ function renderProviders() {
   }
 }
 
+let originalEditContent = "";
+
+function cancelEdit() {
+  if (pendingEditIndex !== null && elements.message.value === originalEditContent) {
+    elements.message.value = "";
+    elements.message.style.height = "auto";
+  }
+  pendingEditIndex = null;
+  originalEditContent = "";
+  elements.editNotice.hidden = true;
+}
+
+function beginEdit(messageIndex) {
+  const chat = getActiveChat();
+  const message = chat?.messages[messageIndex];
+  if (!message || message.role !== "user" || message.attachments?.length || isSending) return;
+  pendingEditIndex = messageIndex;
+  originalEditContent = message.content;
+  elements.message.value = message.content;
+  elements.message.style.height = "auto";
+  elements.message.style.height = `${Math.min(elements.message.scrollHeight, 180)}px`;
+  elements.editNotice.hidden = false;
+  elements.message.focus();
+  updateViewportLayout();
+}
+
+async function regenerateAnswer(answerIndex) {
+  const chat = getActiveChat();
+  const userIndex = answerIndex - 1;
+  const userMessage = chat?.messages[userIndex];
+  if (isSending || !chat || !userMessage || userMessage.role !== "user" || userMessage.attachments?.length) return;
+  const prompt = userMessage.content;
+  chat.messages.splice(userIndex);
+  chat.updatedAt = Date.now();
+  saveChats();
+  renderChats();
+  renderConversation();
+  await sendMessage(prompt, []);
+}
+
 async function sendMessage(rawMessage, attachments = selectedAttachments.slice()) {
   const content = rawMessage.trim();
   if (isSending || (!content && !attachments.length)) return;
@@ -458,10 +744,20 @@ async function sendMessage(rawMessage, attachments = selectedAttachments.slice()
     chats.unshift(chat);
     activeChatId = chat.id;
   }
-  if (!chat.messages.length) {
+  const editedIndex = pendingEditIndex;
+  const historyMessages = editedIndex !== null && chat.messages[editedIndex]?.role === "user"
+    ? chat.messages.slice(0, editedIndex)
+    : chat.messages;
+  if (editedIndex !== null && historyMessages !== chat.messages) {
+    chat.messages.splice(editedIndex);
+    pendingEditIndex = null;
+    originalEditContent = "";
+    elements.editNotice.hidden = true;
+  }
+  if (!historyMessages.length) {
     chat.title = (content || attachments[0].name).replace(/\s+/g, " ").slice(0, 42);
   }
-  const history = chat.messages.slice(-12).map(({ role, content: text }) => ({ role, content: text }));
+  const history = historyMessages.slice(-12).map(({ role, content: text }) => ({ role, content: text }));
   chat.messages.push({
     role: "user",
     content: prompt,
@@ -478,7 +774,9 @@ async function sendMessage(rawMessage, attachments = selectedAttachments.slice()
   elements.attachFiles.disabled = true;
   elements.openCamera.disabled = true;
   renderAttachments();
-  const loading = appendMessage("assistant", "Finding the quickest connected AI…");
+  generationController = new AbortController();
+  elements.stop.hidden = false;
+  const loading = appendMessage("assistant", "Working through your prompt", null, [], { loading: true });
   loading.classList.add("message-loading");
   scrollToLatest();
 
@@ -491,7 +789,8 @@ async function sendMessage(rawMessage, attachments = selectedAttachments.slice()
         history,
         provider: elements.providerChoice.value,
         attachments: attachments.map(({ name, mimeType, data }) => ({ name, mimeType, data }))
-      })
+      }),
+      signal: generationController.signal
     });
     const data = await response.json();
     loading.remove();
@@ -499,6 +798,9 @@ async function sendMessage(rawMessage, attachments = selectedAttachments.slice()
       const details = data.providers?.map(item => `${item.label}: ${item.error}`).join(" · ");
       showNotice(details ? `${data.error} ${details}` : data.error || "The AI request failed.");
       return;
+    }
+    if (typeof data.answer !== "string" || !data.provider) {
+      throw new Error("The server returned an incomplete answer.");
     }
 
     const assistantMessage = {
@@ -509,17 +811,25 @@ async function sendMessage(rawMessage, attachments = selectedAttachments.slice()
     chat.messages.push(assistantMessage);
     chat.updatedAt = Date.now();
     saveChats();
-    appendMessage("assistant", assistantMessage.content, assistantMessage.provider);
+    renderConversation();
     selectedAttachments = [];
     renderAttachments();
     renderProviders();
     renderChats();
     scrollToLatest();
-  } catch {
+  } catch (error) {
     loading.remove();
-    showNotice("Couldn't connect to Klen. Check that the local server is running.");
+    if (error.name === "AbortError") {
+      showNotice("Generation stopped.");
+    } else {
+      showNotice(error.message === "The server returned an incomplete answer."
+        ? error.message
+        : "Couldn't connect to Klen. Check that the local server is running.");
+    }
   } finally {
     isSending = false;
+    generationController = null;
+    elements.stop.hidden = true;
     elements.send.disabled = false;
     elements.message.disabled = false;
     elements.attachFiles.disabled = false;
@@ -542,10 +852,10 @@ function closeMobileSidebar() {
 function syncAnonymousMode() {
   const active = elements.providerChoice.value === "oneai";
   document.body.classList.toggle("anonymous-mode", active);
-  $(".brand").setAttribute("aria-label", active ? "Anonymous home" : "Klen home");
-  $("#welcomeOverline").textContent = active ? "ANONYMOUS INTELLIGENCE" : "KLEN INTELLIGENCE";
-  document.title = active ? "Anonymous — Klen" : "Klen — Personal AI";
-  document.querySelector('meta[name="theme-color"]').content = active ? "#000000" : "#090b10";
+  $(".brand").setAttribute("aria-label", active ? "Anonymous home" : "klen home");
+  $("#welcomeOverline").textContent = active ? "ANONYMOUS INTELLIGENCE" : "KLEN CORE · PERSONAL INTELLIGENCE";
+  document.title = active ? "Anonymous — klen" : "klen — Personal AI";
+  document.querySelector('meta[name="theme-color"]').content = active ? "#000000" : "#080a10";
   document.querySelectorAll(".assistant-avatar").forEach(avatar => {
     avatar.innerHTML = active ? ANONYMOUS_MARK_SVG : KLEN_MARK_SVG;
   });
@@ -573,8 +883,10 @@ elements.form.addEventListener("submit", event => {
   elements.message.value = "";
   elements.message.style.height = "auto";
   sendMessage(value, selectedAttachments.slice());
+  updateViewportLayout();
 });
 
+elements.stop.addEventListener("click", () => generationController?.abort());
 elements.attachFiles.addEventListener("click", () => elements.fileInput.click());
 elements.openCamera.addEventListener("click", () => elements.cameraInput.click());
 elements.fileInput.addEventListener("change", async () => {
@@ -636,6 +948,7 @@ elements.message.addEventListener("keydown", event => {
 elements.message.addEventListener("input", () => {
   elements.message.style.height = "auto";
   elements.message.style.height = `${Math.min(elements.message.scrollHeight, 180)}px`;
+  updateViewportLayout();
 });
 
 $("#newChat").addEventListener("click", createChat);
@@ -643,6 +956,30 @@ $("#searchChats").addEventListener("input", renderChats);
 $("#refreshProviders").addEventListener("click", refreshProviders);
 $("#menuToggle").addEventListener("click", openMobileSidebar);
 elements.overlay.addEventListener("click", closeMobileSidebar);
+$("#collapseSidebar").addEventListener("click", event => {
+  const layout = elements.sidebar.closest(".layout");
+  const collapsed = layout.classList.toggle("sidebar-collapsed");
+  event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+  event.currentTarget.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+  event.currentTarget.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+});
+$("#settingsToggle").addEventListener("click", () => elements.settings.showModal());
+$("#closeSettings").addEventListener("click", () => elements.settings.close());
+$("#settingsDone").addEventListener("click", () => elements.settings.close());
+$("#clearHistory").addEventListener("click", () => {
+  if (!chats.length || !window.confirm("Delete all conversations saved in this browser? This cannot be undone.")) return;
+  chats = [];
+  activeChatId = null;
+  cancelEdit();
+  saveChats();
+  renderChats();
+  renderConversation();
+});
+$("#cancelEdit").addEventListener("click", () => {
+  cancelEdit();
+  elements.message.focus();
+  updateViewportLayout();
+});
 document.querySelectorAll("[data-prompt]").forEach(button => {
   button.addEventListener("click", () => {
     elements.message.value = button.dataset.prompt;

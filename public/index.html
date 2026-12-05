@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090b10">
+  <meta name="theme-color" content="#080a10">
   <meta name="description" content="Your personal AI workspace. Ask once and get the fastest available answer from your connected AI providers.">
-  <title>Klen — Personal AI</title>
+  <title>klen — Personal AI</title>
   <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <div class="layout">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="/" aria-label="Klen home">
+      <a class="brand" href="/" aria-label="klen home">
         <span class="brand-mark">
-          <svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg>
+          <img src="/klen-logo-light.png" alt="" class="brand-logo">
           <svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>
         </span>
-        <span class="brand-name"><span class="klen-wordmark">klen</span><span class="anonymous-wordmark">ANONYMOUS</span></span>
+        <span class="brand-name"><span class="klen-wordmark">klen</span><span class="anonymous-wordmark">ANONYMOUS</span><small class="brand-edition">CORE INTELLIGENCE</small></span>
       </a>
-      <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span> New chat <kbd>⌘ K</kbd></button>
+      <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span><span class="new-chat-label">New chat</span><kbd>⌘ K</kbd></button>
 
       <div class="section-heading">YOUR SPACE</div>
       <label class="search-box">
@@ -35,13 +35,19 @@
       </div>
       <div class="sidebar-footer">
         <span class="privacy-icon" aria-hidden="true">◉</span>
-        <div><strong>Your AI, your rules</strong><small>Chats are saved in this browser</small></div>
+        <div><strong>Private workspace</strong><small>History stays on this device</small></div>
+        <button id="settingsToggle" class="icon-button settings-button" type="button" aria-label="Workspace settings" title="Workspace settings">⚙</button>
       </div>
     </aside>
 
     <main class="main">
       <header class="topbar">
         <button id="menuToggle" class="icon-button menu-toggle" aria-label="Open menu">☰</button>
+        <a class="mobile-brand" href="/" aria-label="klen home">
+          <span class="mobile-brand-mark"><img src="/klen-logo-light.png" alt="" class="brand-logo"></span>
+          <span>klen</span>
+        </a>
+        <button id="collapseSidebar" class="icon-button collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">◧</button>
         <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
         <div class="top-actions">
           <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
@@ -52,20 +58,20 @@
       <section class="workspace">
         <div id="welcome" class="welcome">
           <div class="floating-logo" aria-hidden="true">
-            <svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg>
+            <img src="/klen-logo-light.png" alt="" class="hero-logo">
             <svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>
           </div>
-          <p id="welcomeOverline" class="overline">KLEN INTELLIGENCE</p>
-          <h1>Think bigger.<br><span>Move faster.</span></h1>
-          <p class="welcome-copy">One place for your thinking, creating, and getting things done.<br>The right intelligence, ready in a moment.</p>
+          <p id="welcomeOverline" class="overline">KLEN CORE · PERSONAL INTELLIGENCE</p>
+          <h1>Intelligence,<br><span>without limits.</span></h1>
+          <p class="welcome-copy">Your personal intelligence system.<br>Think, create, explore, and build with AI.</p>
           <div class="hero-product" aria-hidden="true">
             <div class="hero-orbit orbit-one"></div>
             <div class="hero-orbit orbit-two"></div>
           </div>
           <div class="suggestions">
-            <button data-prompt="Help me think through an idea I'm working on."><span>✳</span><b>Think through an idea</b><small>Explore, plan, and make progress</small></button>
-            <button data-prompt="Explain a complicated topic in a simple, clear way."><span>⌘</span><b>Learn something new</b><small>Clear answers, without the jargon</small></button>
-            <button data-prompt="Help me write a polished message. Ask me what it's about first."><span>↗</span><b>Write something</b><small>Start with a blank page</small></button>
+            <button data-prompt="Help me think through an idea I'm working on."><span aria-hidden="true">✳</span><b>Explore an idea</b><small>Turn a first thought into a clear plan</small></button>
+            <button data-prompt="Explain a complicated topic in a simple, clear way."><span aria-hidden="true">⌘</span><b>Understand something</b><small>Make a complex topic feel simple</small></button>
+            <button data-prompt="Help me write a polished message. Ask me what it's about first."><span aria-hidden="true">↗</span><b>Start creating</b><small>Find the right words, from a blank page</small></button>
           </div>
         </div>
         <section id="conversation" class="conversation" aria-live="polite"></section>
@@ -73,6 +79,7 @@
 
       <form id="chatForm" class="composer">
         <div id="notice" class="notice" role="status" hidden></div>
+        <div id="editNotice" class="edit-notice" hidden>Editing your message <button id="cancelEdit" type="button">Cancel</button></div>
         <div class="composer-box">
           <div id="attachmentPreview" class="attachment-preview" aria-label="Selected attachments" hidden></div>
           <textarea id="message" rows="1" maxlength="12000" placeholder="Ask anything..." aria-label="Your message"></textarea>
@@ -94,7 +101,7 @@
                 <option value="fastest">Fastest available</option>
               </select>
             </div>
-            <div class="send-tools"><span class="keyboard-hint">Enter to send</span><button id="send" class="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button></div>
+            <div class="send-tools"><span class="keyboard-hint">Enter to send · Shift + Enter for a new line</span><button id="stopGeneration" class="stop-button" type="button" aria-label="Stop generating" hidden>Stop</button><button id="send" class="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button></div>
           </div>
         </div>
         <p id="privacy" class="composer-disclaimer">Files go with this message. Fastest mode may send it to multiple providers; usage may incur charges.</p>
@@ -103,7 +110,7 @@
   </div>
   <section id="authGate" class="auth-gate" aria-labelledby="authTitle" hidden>
     <form id="authForm" class="auth-card">
-      <div class="auth-mark"><svg class="klen-mark" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k-line k-a" pathLength="1" d="M30 150 C22 128 56 112 96 98 C140 82 190 50 202 72 C212 92 168 108 140 96 C112 84 96 40 126 34 C156 28 176 74 184 118 C190 150 214 168 196 192 C178 214 128 200 100 176 C78 156 96 128 120 140"/><path class="k-line k-b" pathLength="1" d="M100 112 H150 V162 H110 V130 H136 V148"/><circle class="k-dot" cx="214" cy="40" r="9"/></svg></div>
+      <div class="auth-mark"><img src="/klen-logo-light.png" alt="" class="brand-logo"></div>
       <p class="overline">PRIVATE WORKSPACE</p>
       <h2 id="authTitle">Welcome back.</h2>
       <p class="auth-copy">Enter your site password to continue to your personal AI.</p>
@@ -114,6 +121,16 @@
       <small>Your chats stay in this browser.</small>
     </form>
   </section>
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <div class="settings-header">
+      <div><p class="overline">YOUR WORKSPACE</p><h2 id="settingsTitle">Settings</h2></div>
+      <button id="closeSettings" class="icon-button" type="button" aria-label="Close settings">×</button>
+    </div>
+    <p class="settings-intro">A few useful details about how this private workspace works.</p>
+    <div class="settings-row"><span><strong>Conversation history</strong><small>Stored locally in this browser. It is not synced to an account.</small></span><b>ON DEVICE</b></div>
+    <div class="settings-row"><span><strong>Keyboard shortcuts</strong><small><kbd>Enter</kbd> send · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> new chat</small></span></div>
+    <div class="settings-actions"><button id="clearHistory" class="clear-history" type="button">Clear all conversations</button><button id="settingsDone" class="settings-done" type="button">Done</button></div>
+  </dialog>
   <div id="mobileOverlay" class="mobile-overlay"></div>
   <script src="/app.js" defer></script>
 </body>

@@ -575,6 +575,12 @@ app.post("/api/chat", requireAuthentication, chatRateLimit, async (req, res) => 
     { role: "user", content: prompt }
   ];
   const controllers = targets.map(() => new AbortController());
+  let clientDisconnected = false;
+  res.on("close", () => {
+    if (res.writableEnded) return;
+    clientDisconnected = true;
+    controllers.forEach(controller => controller.abort());
+  });
   const attempts = targets.map(async (provider, index) => {
     const startedAt = Date.now();
     try {
@@ -611,6 +617,7 @@ app.post("/api/chat", requireAuthentication, chatRateLimit, async (req, res) => 
 
   if (firstSuccessful) {
     controllers.forEach(controller => controller.abort());
+    if (clientDisconnected || res.destroyed) return;
     return res.json({
       answer: firstSuccessful.answer,
       provider: {
@@ -624,6 +631,7 @@ app.post("/api/chat", requireAuthentication, chatRateLimit, async (req, res) => 
   }
 
   const allResults = await Promise.all(attempts);
+  if (clientDisconnected || res.destroyed) return;
   const errors = allResults.length ? allResults : failures;
   return res.status(502).json({
     error: "None of the connected AI providers could answer this request.",
