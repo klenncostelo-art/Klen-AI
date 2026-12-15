@@ -95,6 +95,9 @@ kbd { padding: 2px 5px; border: 1px solid #303340; border-radius: 4px; backgroun
 .top-link span { margin-left: 4px; }
 .install-button { min-height: 31px; padding: 0 11px; border: 1px solid #454254; border-radius: 8px; background: #171721; color: #d6d2e8; font-size: 10px; font-weight: 600; cursor: pointer; }
 .install-button:hover { border-color: #77718d; background: #201f2b; color: #fff; }
+.install-dialog { width: min(430px, calc(100vw - 32px)); }
+.install-steps { display: grid; gap: 10px; margin: 0; padding-left: 22px; color: #c9cbd5; font-size: 11px; line-height: 1.6; }
+.install-steps li::marker { color: #c9c4e8; font-weight: 700; }
 .sign-out { padding: 6px 9px; border: 1px solid #2b2e3a; border-radius: 7px; background: #11131b; color: #a2a5b0; font-size: 9px; cursor: pointer; }
 .sign-out:hover { border-color: #55505f; color: #fff; }
 .sign-out[hidden], [hidden] { display: none !important; }
@@ -326,6 +329,7 @@ kbd { padding: 2px 5px; border: 1px solid #303340; border-radius: 4px; backgroun
   .breadcrumb { gap: 6px; font-size: 9px; }
   .breadcrumb > span:first-child, .breadcrumb-divider, .top-actions .top-link { display: none; }
   .top-actions { gap: 7px; }
+  .install-button { min-height: 34px; padding: 0 9px; font-size: 9px; white-space: nowrap; }
   .sign-out { padding: 5px 7px; }
   .workspace { padding: 0 17px calc(var(--composer-height) + 33px); }
   .welcome { min-height: 0; padding-top: clamp(55px, 10vh, 88px); text-align: center; }
@@ -1559,3 +1563,8 @@ body:not(.anonymous-mode) .settings-done {
   color: #fff;
   box-shadow: 0 6px 18px rgba(201, 25, 42, .32);
 }
+
+body:not(.anonymous-mode) .install-dialog { color: #fffafa; }
+body:not(.anonymous-mode) .install-dialog .settings-header h2 { color: #fffafa; }
+body:not(.anonymous-mode) .install-dialog .settings-intro { color: #aaa2a4; }
+body:not(.anonymous-mode) .install-dialog .install-steps { color: #ded6d7; }

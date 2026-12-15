@@ -52,7 +52,15 @@ self.addEventListener("fetch", event => {
 
   if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request))
+      fetch(request)
+        .then(response => {
+          if (!response.ok) return response;
+          const copy = response.clone();
+          return caches.open(CACHE_NAME)
+            .then(cache => cache.put(request, copy))
+            .then(() => response);
+        })
+        .catch(async () => caches.match(request))
     );
   }
 });

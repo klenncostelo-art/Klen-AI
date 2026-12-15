@@ -22,7 +22,7 @@ Conversation history is stored in your browser's local storage. Prompts and rele
 
 ## Install the app
 
-The app is installable from a supported browser when served over HTTPS (Render provides HTTPS) or from `localhost`. Open the site in Chrome or Edge and use **Install app** when it appears, or use the browser's install option. On iPhone or iPad, open the site in Safari and choose **Share → Add to Home Screen**. The app shell can open offline after it has loaded once; sending messages still requires an internet connection. Conversations remain in the browser's local storage and are not synced.
+The app is installable from a supported browser when served over HTTPS (Render provides HTTPS) or from `localhost`. Tap **Install app** for device-specific instructions; Chrome and Edge can launch the native install prompt directly. On iPhone or iPad, open the site in Safari and follow the guide to choose **Share → Add to Home Screen**. The app shell can open offline after it has loaded once; sending messages still requires an internet connection. Conversations remain in the browser's local storage and are not synced.
 
 ## Deploy to Render
 

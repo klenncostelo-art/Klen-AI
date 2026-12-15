@@ -8,8 +8,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="klen">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>klen — Personal AI</title>
   <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
+  <link rel="apple-touch-icon" href="/klen-logo-light.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -53,7 +55,7 @@
         <button id="collapseSidebar" class="icon-button collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">◧</button>
         <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
         <div class="top-actions">
-          <button id="installApp" class="install-button" type="button" hidden>Install app</button>
+          <button id="installApp" class="install-button" type="button">Install app</button>
           <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
         </div>
       </header>
@@ -119,6 +121,15 @@
     <div class="settings-row"><span><strong>Conversation history</strong><small>Stored locally in this browser. It is not synced to an account.</small></span><b>ON DEVICE</b></div>
     <div class="settings-row"><span><strong>Keyboard shortcuts</strong><small><kbd>Enter</kbd> send · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> new chat</small></span></div>
     <div class="settings-actions"><button id="clearHistory" class="clear-history" type="button">Clear all conversations</button><button id="settingsDone" class="settings-done" type="button">Done</button></div>
+  </dialog>
+  <dialog id="installDialog" class="settings-dialog install-dialog" aria-labelledby="installTitle">
+    <div class="settings-header">
+      <div><p class="overline">KLEN FOR YOUR DEVICE</p><h2 id="installTitle">Install Klen</h2></div>
+      <button id="closeInstall" class="icon-button" type="button" aria-label="Close install instructions">×</button>
+    </div>
+    <p id="installInstructions" class="settings-intro"></p>
+    <ol id="installSteps" class="install-steps"></ol>
+    <div class="settings-actions"><button id="installDone" class="settings-done" type="button">Done</button></div>
   </dialog>
   <div id="mobileOverlay" class="mobile-overlay"></div>
   <script src="/app.js" defer></script>
