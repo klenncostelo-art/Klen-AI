@@ -24,6 +24,10 @@ Conversation history is stored in your browser's local storage. Prompts and rele
 
 The app is installable from a supported browser when served over HTTPS (Render provides HTTPS) or from `localhost`. Tap **Install app** for device-specific instructions; Chrome and Edge can launch the native install prompt directly. On iPhone or iPad, open the site in Safari and follow the guide to choose **Share → Add to Home Screen**. The app shell can open offline after it has loaded once; sending messages still requires an internet connection. Conversations remain in the browser's local storage and are not synced.
 
+## Android APK
+
+Download the latest APK from [GitHub Releases](https://github.com/klenncostelo-art/Klen-AI/releases/latest/download/klen-personal-ai.apk). If Android blocks the download, allow your browser to install unknown apps, then open the downloaded APK and confirm installation. The Android app opens the hosted Klen service, so an internet connection is required to chat. APK releases are signed debug builds for sideloading, not Play Store packages. They are built by the Android workflow when an `apk-v*` tag is published.
+
 ## Deploy to Render
 
 1. Push this project to a private GitHub repository. `.env` is ignored and must never be committed.

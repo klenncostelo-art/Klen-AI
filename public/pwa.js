@@ -65,7 +65,8 @@ installButton.addEventListener("click", async () => {
 
 function hideInstallButtonIfInstalled() {
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
-    navigator.standalone === true;
+    navigator.standalone === true ||
+    /KlenAndroidApp/.test(navigator.userAgent);
   if (!isStandalone) return;
   installButton.hidden = true;
 }

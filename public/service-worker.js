@@ -7,7 +7,10 @@ const APP_SHELL = [
   "/pwa.js",
   "/manifest.webmanifest",
   "/klen-mark.svg",
-  "/pwa-icon.svg"
+  "/pwa-icon.svg",
+  "/pwa-icon-192.png",
+  "/pwa-icon-512.png",
+  "/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", event => {

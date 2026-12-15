@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.klenncostelo.klenai"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.klenncostelo.klenai"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+}
