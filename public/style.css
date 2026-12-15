@@ -40,7 +40,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .klen-mark .k-dot { fill: #ff6b4a; }
 .brand-name { display: grid; color: #f0eff7; font-size: 15px; font-weight: 650; letter-spacing: 2px; line-height: 1.15; }
 .brand-edition { margin-top: 5px; color: #777a89; font-size: 8px; font-weight: 600; letter-spacing: 1.5px; }
-.anonymous-wordmark, .anonymous-mark { display: none; }
 .new-chat { display: flex; min-height: 42px; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #343546; border-radius: 10px; background: linear-gradient(130deg, #191a28, #11131b); color: #e9e9f1; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .2s; }
 .new-chat:hover { transform: translateY(-1px); border-color: #69617e; background: #1d1c2a; }
 .new-chat > span { color: #c8c0eb; font-size: 18px; line-height: 1; }
@@ -94,6 +93,8 @@ kbd { padding: 2px 5px; border: 1px solid #303340; border-radius: 4px; backgroun
 .top-link { color: #9295a3; text-decoration: none; font-size: 9px; }
 .top-link:hover { color: #dad8e8; }
 .top-link span { margin-left: 4px; }
+.install-button { min-height: 31px; padding: 0 11px; border: 1px solid #454254; border-radius: 8px; background: #171721; color: #d6d2e8; font-size: 10px; font-weight: 600; cursor: pointer; }
+.install-button:hover { border-color: #77718d; background: #201f2b; color: #fff; }
 .sign-out { padding: 6px 9px; border: 1px solid #2b2e3a; border-radius: 7px; background: #11131b; color: #a2a5b0; font-size: 9px; cursor: pointer; }
 .sign-out:hover { border-color: #55505f; color: #fff; }
 .sign-out[hidden], [hidden] { display: none !important; }
@@ -632,22 +633,6 @@ body:not(.anonymous-mode) .settings-done:hover { background: #625170; }
   body:not(.anonymous-mode) .assistant-avatar { width: 30px; height: 30px; flex-basis: 30px; }
 }
 
-.anonymous-mode { color-scheme: dark; background: #050506; }
-.anonymous-mode .layout { background: #050506; }
-.anonymous-mode .sidebar { background: #070708f2; }
-.anonymous-mode .brand-mark { background: #0c0c0e; }
-.anonymous-mode .brand-logo,
-.anonymous-mode .hero-logo,
-.anonymous-mode .assistant-logo { display: none; }
-.anonymous-mode .brand-mark .klen-mark, .anonymous-mode .brand-name .klen-wordmark, .anonymous-mode .brand-edition { display: none; }
-.anonymous-mode .brand-mark .anonymous-mark, .anonymous-mode .brand-name .anonymous-wordmark, .anonymous-mode .floating-logo .anonymous-mark { display: block; }
-.anonymous-mode .brand-name { color: #f4f4f4; font-size: 12px; letter-spacing: 1.4px; }
-.anonymous-mode .floating-logo .klen-mark { display: none; }
-.anonymous-mode .floating-logo { background: #080809; }
-.anonymous-mode .welcome h1 span { color: #fff; }
-.anonymous-mode .send-button { background: #f2f2f2; color: #050505; }
-.anonymous-mode .mobile-brand { display: none; }
-
 /* Pink girly workspace theme */
 body:not(.anonymous-mode) {
   --paper: #fff5f9;
@@ -930,4 +915,647 @@ body:not(.anonymous-mode) .settings-done {
 
 body:not(.anonymous-mode) .settings-done:hover {
   background: linear-gradient(135deg, #f16da8, #b93675);
+}
+
+/* Modern floating workspace */
+body:not(.anonymous-mode) {
+  background:
+    radial-gradient(circle at 78% 8%, #f6b5d466 0, transparent 24rem),
+    radial-gradient(circle at 10% 86%, #ffd0e255 0, transparent 28rem),
+    linear-gradient(145deg, #fff9fc 0%, #fff5f9 58%, #fffafc 100%);
+}
+
+body:not(.anonymous-mode) .layout {
+  --sidebar-width: clamp(284px, 16vw, 326px);
+}
+
+body:not(.anonymous-mode) .sidebar {
+  padding: clamp(22px, 2vh, 30px) 17px 16px;
+  border-right: 1px solid #edcfdd;
+  background: rgba(255, 250, 252, .82);
+  box-shadow: 18px 0 50px rgba(121, 59, 91, .08);
+  backdrop-filter: blur(28px) saturate(145%);
+}
+
+body:not(.anonymous-mode) .topbar {
+  min-height: 68px;
+  border-bottom: 1px solid rgba(224, 187, 205, .8);
+  background: rgba(255, 248, 251, .72);
+  box-shadow: 0 8px 28px rgba(151, 76, 112, .055);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+
+body:not(.anonymous-mode) .workspace {
+  width: min(1060px, 100%);
+  padding-right: clamp(28px, 4vw, 64px);
+  padding-left: clamp(28px, 4vw, 64px);
+}
+
+body:not(.anonymous-mode) .welcome {
+  min-height: min(820px, calc(var(--viewport-height, 100vh) - 68px));
+  padding-top: clamp(82px, 12vh, 150px);
+}
+
+body:not(.anonymous-mode) .welcome::before {
+  top: 18px;
+  right: -140px;
+  width: min(760px, 68vw);
+  height: 650px;
+  border-radius: 46% 54% 64% 36%;
+  background:
+    radial-gradient(circle at 62% 44%, rgba(245, 164, 199, .33), transparent 27%),
+    radial-gradient(circle at 43% 52%, rgba(220, 173, 209, .24), transparent 54%);
+  filter: blur(10px);
+  transform: rotate(-8deg);
+}
+
+body:not(.anonymous-mode) .welcome::after {
+  top: 52px;
+  right: 28px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgba(219, 135, 174, .22);
+  box-shadow:
+    0 0 130px rgba(223, 115, 163, .12),
+    inset 0 0 90px rgba(255, 185, 215, .12);
+}
+
+body:not(.anonymous-mode) .floating-logo {
+  top: 168px;
+  right: clamp(42px, 7vw, 112px);
+  width: clamp(112px, 8vw, 150px);
+  height: clamp(112px, 8vw, 150px);
+  border: 1px solid rgba(233, 168, 196, .72);
+  border-radius: clamp(30px, 3vw, 42px);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(255, 224, 238, .92));
+  box-shadow:
+    0 30px 70px rgba(171, 75, 119, .18),
+    0 12px 28px rgba(215, 121, 160, .12),
+    inset 0 1px 1px #fff;
+  backdrop-filter: blur(16px);
+  animation-duration: 8s;
+}
+
+body:not(.anonymous-mode) .floating-logo::before,
+body:not(.anonymous-mode) .floating-logo::after {
+  border-width: 1px;
+  opacity: .85;
+}
+
+body:not(.anonymous-mode) .welcome h1 {
+  max-width: 680px;
+  font-size: clamp(64px, 6.3vw, 92px);
+  line-height: .96;
+  letter-spacing: -4.6px;
+  text-shadow: 0 16px 44px rgba(119, 69, 96, .08);
+}
+
+body:not(.anonymous-mode) .welcome h1 span {
+  background: linear-gradient(100deg, #be3f79 8%, #e469a1 72%, #c35b89);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 22px rgba(211, 82, 143, .12));
+}
+
+body:not(.anonymous-mode) .welcome-copy {
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.72;
+}
+
+body:not(.anonymous-mode) .suggestions {
+  max-width: 760px;
+  gap: 12px;
+  margin-top: 48px;
+}
+
+body:not(.anonymous-mode) .suggestions button {
+  min-height: 124px;
+  border: 1px solid rgba(235, 190, 210, .92);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(255, 243, 248, .88));
+  box-shadow:
+    0 10px 28px rgba(162, 92, 125, .12),
+    0 2px 6px rgba(162, 92, 125, .06),
+    inset 0 1px 0 #fff;
+  backdrop-filter: blur(18px);
+}
+
+body:not(.anonymous-mode) .suggestions button:hover,
+body:not(.anonymous-mode) .suggestions button:focus-visible {
+  transform: translateY(-7px) scale(1.012);
+  border-color: #dda1bc;
+  box-shadow:
+    0 20px 44px rgba(162, 92, 125, .16),
+    0 8px 18px rgba(213, 112, 155, .08),
+    inset 0 1px 0 #fff;
+}
+
+body:not(.anonymous-mode) .suggestions b {
+  font-size: 12px;
+}
+
+body:not(.anonymous-mode) .suggestions small {
+  font-size: 10px;
+}
+
+body:not(.anonymous-mode) .composer {
+  left: clamp(284px, 16vw, 326px);
+  padding-top: 48px;
+  background: linear-gradient(transparent, rgba(255, 245, 249, .96) 34%, #fff5f9 58%);
+  backdrop-filter: blur(2px);
+}
+
+body:not(.anonymous-mode) .composer-box {
+  width: min(820px, 100%);
+  min-height: 88px;
+  border: 1px solid rgba(228, 181, 202, .92);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, .96), rgba(255, 244, 248, .94));
+  box-shadow:
+    0 18px 50px rgba(155, 83, 119, .16),
+    0 5px 16px rgba(180, 105, 137, .08),
+    inset 0 1px 0 #fff;
+  backdrop-filter: blur(22px) saturate(140%);
+}
+
+body:not(.anonymous-mode) .composer-box:focus-within {
+  transform: translateY(-4px);
+  border-color: #d48aaa;
+  box-shadow:
+    0 24px 60px rgba(155, 83, 119, .18),
+    0 0 0 4px rgba(230, 132, 175, .11),
+    inset 0 1px 0 #fff;
+}
+
+body:not(.anonymous-mode) .composer-disclaimer {
+  width: min(820px, 100%);
+  margin-top: 8px;
+}
+
+body:not(.anonymous-mode) .send-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  box-shadow: 0 7px 18px rgba(211, 79, 145, .28);
+}
+
+body:not(.anonymous-mode) .message-user .message-body {
+  border-radius: 18px 18px 5px 18px;
+  box-shadow: 0 8px 22px rgba(162, 92, 125, .10);
+}
+
+body:not(.anonymous-mode) .assistant-avatar,
+body:not(.anonymous-mode) .brand-mark {
+  box-shadow:
+    0 8px 22px rgba(158, 88, 123, .12),
+    inset 0 1px 0 #fff;
+}
+
+@media (min-width: 1600px) {
+  body:not(.anonymous-mode) .layout {
+    --sidebar-width: 340px;
+  }
+
+  body:not(.anonymous-mode) .sidebar {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  body:not(.anonymous-mode) .workspace {
+    width: min(1180px, 100%);
+  }
+
+  body:not(.anonymous-mode) .welcome {
+    padding-top: clamp(110px, 13vh, 170px);
+  }
+
+  body:not(.anonymous-mode) .welcome h1 {
+    max-width: 780px;
+  }
+
+  body:not(.anonymous-mode) .composer {
+    left: 340px;
+  }
+}
+
+@media (min-width: 2200px) {
+  body:not(.anonymous-mode) .layout {
+    --sidebar-width: 380px;
+  }
+
+  body:not(.anonymous-mode) .sidebar {
+    padding-right: 28px;
+    padding-left: 28px;
+  }
+
+  body:not(.anonymous-mode) .topbar {
+    min-height: 76px;
+  }
+
+  body:not(.anonymous-mode) .workspace {
+    width: min(1320px, 100%);
+  }
+
+  body:not(.anonymous-mode) .welcome {
+    min-height: min(980px, calc(var(--viewport-height, 100vh) - 76px));
+  }
+
+  body:not(.anonymous-mode) .welcome h1 {
+    max-width: 860px;
+    font-size: 108px;
+  }
+
+  body:not(.anonymous-mode) .suggestions {
+    max-width: 920px;
+  }
+
+  body:not(.anonymous-mode) .suggestions button {
+    min-height: 148px;
+  }
+
+  body:not(.anonymous-mode) .composer {
+    left: 380px;
+  }
+
+  body:not(.anonymous-mode) .composer-box,
+  body:not(.anonymous-mode) .composer-disclaimer {
+    width: 920px;
+  }
+}
+
+@media (max-width: 700px) {
+  body:not(.anonymous-mode) .layout {
+    --sidebar-width: 0px;
+  }
+
+  body:not(.anonymous-mode) .welcome {
+    padding-top: clamp(48px, 8vh, 74px);
+  }
+
+  body:not(.anonymous-mode) .welcome::after {
+    width: 330px;
+    height: 330px;
+  }
+
+  body:not(.anonymous-mode) .floating-logo {
+    bottom: -128px;
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+  }
+
+  body:not(.anonymous-mode) .welcome h1 {
+    font-size: clamp(46px, 13vw, 62px);
+    letter-spacing: -3px;
+  }
+
+  body:not(.anonymous-mode) .suggestions {
+    margin-top: 10px;
+  }
+
+  body:not(.anonymous-mode) .suggestions button {
+    min-height: 74px;
+    border-radius: 14px;
+  }
+
+  body:not(.anonymous-mode) .composer {
+    left: 0;
+    padding-top: 24px;
+  }
+
+  body:not(.anonymous-mode) .composer-box {
+    min-height: 0;
+    border-radius: 16px;
+  }
+
+  body:not(.anonymous-mode) .composer-box:focus-within {
+    transform: translateY(-2px);
+  }
+}
+
+.anonymous-mode .sidebar,
+.anonymous-mode .topbar,
+.anonymous-mode .composer-box,
+.anonymous-mode .suggestions button {
+  backdrop-filter: blur(24px) saturate(120%);
+}
+
+/* Christmas: black, red, and white */
+body:not(.anonymous-mode) {
+  --paper: #09090b;
+  --panel: #111114;
+  --panel-soft: #17171a;
+  --ink: #fffafa;
+  --subtle: #d8d1d3;
+  --muted: #9d9698;
+  --line: #2b2527;
+  --line-bright: #49343a;
+  --accent: #f13a47;
+  --accent-wash: #b5162533;
+  --good: #9bc49f;
+  --danger: #ff7a82;
+  background:
+    radial-gradient(circle at 78% 8%, rgba(194, 24, 39, .22) 0, transparent 24rem),
+    radial-gradient(circle at 12% 88%, rgba(255, 255, 255, .055) 0, transparent 28rem),
+    linear-gradient(145deg, #08080a 0%, #0d0b0d 58%, #09090b 100%);
+  color: var(--ink);
+}
+
+body:not(.anonymous-mode) ::selection {
+  background: #d91f31;
+  color: #fff;
+}
+
+body:not(.anonymous-mode) button:focus-visible,
+body:not(.anonymous-mode) a:focus-visible,
+body:not(.anonymous-mode) select:focus-visible,
+body:not(.anonymous-mode) textarea:focus-visible,
+body:not(.anonymous-mode) input:focus-visible {
+  outline-color: #ff4653;
+}
+
+body:not(.anonymous-mode) .sidebar {
+  border-right-color: rgba(255, 255, 255, .09);
+  background: rgba(10, 10, 12, .86);
+  box-shadow: 18px 0 50px rgba(0, 0, 0, .28);
+}
+
+body:not(.anonymous-mode) .topbar {
+  border-bottom-color: rgba(255, 255, 255, .09);
+  background: rgba(10, 10, 12, .76);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+}
+
+body:not(.anonymous-mode) .brand-name,
+body:not(.anonymous-mode) .mobile-brand {
+  color: #fffafa;
+}
+
+body:not(.anonymous-mode) .brand-mark,
+body:not(.anonymous-mode) .mobile-brand-mark {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, #1b1719, #0d0d0f);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .34), inset 0 1px rgba(255, 255, 255, .08);
+}
+
+body:not(.anonymous-mode) .brand-edition,
+body:not(.anonymous-mode) .section-heading,
+body:not(.anonymous-mode) .sidebar-footer small,
+body:not(.anonymous-mode) .breadcrumb,
+body:not(.anonymous-mode) .welcome-copy,
+body:not(.anonymous-mode) .suggestions small,
+body:not(.anonymous-mode) .composer-disclaimer,
+body:not(.anonymous-mode) .keyboard-hint {
+  color: #aaa2a4;
+}
+
+body:not(.anonymous-mode) .new-chat {
+  border-color: rgba(255, 255, 255, .13);
+  background: linear-gradient(135deg, #1a1718, #111113);
+  color: #fff;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .28);
+}
+
+body:not(.anonymous-mode) .new-chat:hover {
+  border-color: rgba(241, 58, 71, .72);
+  background: linear-gradient(135deg, #251518, #171215);
+}
+
+body:not(.anonymous-mode) .new-chat > span,
+body:not(.anonymous-mode) .suggestions button > span,
+body:not(.anonymous-mode) .overline {
+  color: #ff4a55;
+}
+
+body:not(.anonymous-mode) kbd,
+body:not(.anonymous-mode) .search-box,
+body:not(.anonymous-mode) .provider-item,
+body:not(.anonymous-mode) .attachment-item {
+  border-color: rgba(255, 255, 255, .1);
+  background: rgba(22, 20, 22, .92);
+  color: #c7c0c2;
+}
+
+body:not(.anonymous-mode) .search-box:focus-within {
+  border-color: rgba(241, 58, 71, .68);
+  background: #151214;
+  box-shadow: 0 0 0 3px rgba(241, 58, 71, .12);
+}
+
+body:not(.anonymous-mode) .search-box input,
+body:not(.anonymous-mode) .chat-open,
+body:not(.anonymous-mode) .provider-info strong,
+body:not(.anonymous-mode) .sidebar-footer strong {
+  color: #ece7e8;
+}
+
+body:not(.anonymous-mode) .chat-row:hover,
+body:not(.anonymous-mode) .chat-row.active {
+  border-color: rgba(241, 58, 71, .22);
+  background: rgba(241, 58, 71, .09);
+}
+
+body:not(.anonymous-mode) .provider-dot.online,
+body:not(.anonymous-mode) .network-indicator i {
+  background: #a6c4a8;
+  box-shadow: 0 0 0 3px rgba(166, 196, 168, .12);
+}
+
+body:not(.anonymous-mode) .provider-info small,
+body:not(.anonymous-mode) .provider-state,
+body:not(.anonymous-mode) .answer-source,
+body:not(.anonymous-mode) .answer-speed,
+body:not(.anonymous-mode) .message-label,
+body:not(.anonymous-mode) .message-action {
+  color: #aaa2a4;
+}
+
+body:not(.anonymous-mode) .provider-state.online {
+  color: #d5dfd5;
+}
+
+body:not(.anonymous-mode) .topbar .breadcrumb strong {
+  color: #fff;
+}
+
+body:not(.anonymous-mode) .icon-button,
+body:not(.anonymous-mode) .top-link,
+body:not(.anonymous-mode) .attachment-button,
+body:not(.anonymous-mode) .network-indicator,
+body:not(.anonymous-mode) .composer select {
+  color: #bdb5b7;
+}
+
+body:not(.anonymous-mode) .icon-button:hover,
+body:not(.anonymous-mode) .message-action:hover,
+body:not(.anonymous-mode) .attachment-button:hover {
+  border-color: rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .06);
+  color: #fff;
+}
+
+body:not(.anonymous-mode) .welcome::before {
+  background:
+    radial-gradient(circle at 62% 44%, rgba(217, 31, 49, .25), transparent 27%),
+    radial-gradient(circle at 43% 52%, rgba(255, 255, 255, .09), transparent 54%);
+}
+
+body:not(.anonymous-mode) .welcome::after {
+  border-color: rgba(255, 255, 255, .1);
+  box-shadow:
+    0 0 130px rgba(216, 28, 43, .14),
+    inset 0 0 90px rgba(255, 255, 255, .035);
+}
+
+body:not(.anonymous-mode) .floating-logo {
+  border-color: rgba(255, 255, 255, .14);
+  background: linear-gradient(145deg, #20171a, #0b0b0d);
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, .52),
+    0 12px 28px rgba(220, 36, 50, .16),
+    inset 0 1px rgba(255, 255, 255, .07);
+  color: #ff4a55;
+}
+
+body:not(.anonymous-mode) .floating-logo::before {
+  border-color: rgba(255, 70, 83, .26);
+}
+
+body:not(.anonymous-mode) .floating-logo::after {
+  border-color: rgba(255, 255, 255, .09);
+}
+
+body:not(.anonymous-mode) .welcome h1 {
+  color: #fffafa;
+  text-shadow: 0 16px 44px rgba(0, 0, 0, .32);
+}
+
+body:not(.anonymous-mode) .welcome h1 span {
+  background: linear-gradient(100deg, #ff3847 8%, #fff5f5 72%, #c6c0c1);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 22px rgba(226, 39, 54, .16));
+}
+
+body:not(.anonymous-mode) .hero-product::before,
+body:not(.anonymous-mode) .hero-product::after,
+body:not(.anonymous-mode) .hero-orbit {
+  border-color: rgba(255, 255, 255, .09);
+}
+
+body:not(.anonymous-mode) .suggestions button {
+  border-color: rgba(255, 255, 255, .11);
+  background:
+    linear-gradient(145deg, rgba(28, 25, 27, .96), rgba(13, 13, 15, .92));
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, .32),
+    0 2px 6px rgba(0, 0, 0, .2),
+    inset 0 1px rgba(255, 255, 255, .055);
+}
+
+body:not(.anonymous-mode) .suggestions button:hover,
+body:not(.anonymous-mode) .suggestions button:focus-visible {
+  border-color: rgba(241, 58, 71, .68);
+  background: linear-gradient(145deg, #24191b, #141214);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, .38),
+    0 8px 18px rgba(211, 31, 48, .12),
+    inset 0 1px rgba(255, 255, 255, .07);
+}
+
+body:not(.anonymous-mode) .suggestions b,
+body:not(.anonymous-mode) .message-text,
+body:not(.anonymous-mode) .message-user .message-text,
+body:not(.anonymous-mode) .markdown-body h1,
+body:not(.anonymous-mode) .markdown-body h2,
+body:not(.anonymous-mode) .markdown-body h3,
+body:not(.anonymous-mode) .markdown-body h4 {
+  color: #f7f2f3;
+}
+
+body:not(.anonymous-mode) .message-user .message-body {
+  border-color: rgba(255, 70, 83, .28);
+  background: linear-gradient(145deg, #26171a, #171315);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+}
+
+body:not(.anonymous-mode) .assistant-avatar {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, #23191b, #111113);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .36);
+  color: #ff4a55;
+}
+
+body:not(.anonymous-mode) .composer {
+  background: linear-gradient(transparent, rgba(9, 9, 11, .96) 34%, #09090b 58%);
+}
+
+body:not(.anonymous-mode) .composer-box {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, rgba(24, 21, 23, .96), rgba(12, 12, 14, .94));
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, .48),
+    0 5px 16px rgba(0, 0, 0, .28),
+    inset 0 1px rgba(255, 255, 255, .06);
+}
+
+body:not(.anonymous-mode) .composer-box:focus-within {
+  border-color: rgba(241, 58, 71, .72);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, .52),
+    0 0 0 4px rgba(241, 58, 71, .11),
+    inset 0 1px rgba(255, 255, 255, .07);
+}
+
+body:not(.anonymous-mode) .composer textarea {
+  color: #fffafa;
+}
+
+body:not(.anonymous-mode) .composer textarea::placeholder {
+  color: #958d8f;
+}
+
+body:not(.anonymous-mode) .send-button {
+  border-color: #ff5661;
+  background: linear-gradient(145deg, #ff4a55, #c81729);
+  box-shadow: 0 7px 18px rgba(210, 30, 46, .36);
+  color: #fff;
+}
+
+body:not(.anonymous-mode) .send-button:hover {
+  background: linear-gradient(145deg, #ff626d, #b91224);
+  box-shadow: 0 8px 22px rgba(210, 30, 46, .48);
+}
+
+body:not(.anonymous-mode) .markdown-body strong,
+body:not(.anonymous-mode) .markdown-body em,
+body:not(.anonymous-mode) .markdown-body a {
+  color: #ff6670;
+}
+
+body:not(.anonymous-mode) .markdown-body :not(pre) > code {
+  border-color: rgba(255, 255, 255, .11);
+  background: #1b181a;
+  color: #ff8890;
+}
+
+body:not(.anonymous-mode) .markdown-body li::marker,
+body:not(.anonymous-mode) .source-check {
+  color: #ff4a55;
+}
+
+body:not(.anonymous-mode) .settings-dialog {
+  border-color: rgba(255, 255, 255, .12);
+  background: linear-gradient(145deg, #181619, #0d0d0f);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .64);
+}
+
+body:not(.anonymous-mode) .settings-done {
+  border-color: #ed3543;
+  background: linear-gradient(135deg, #e92f3e, #b50f21);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(201, 25, 42, .32);
 }

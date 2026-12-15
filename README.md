@@ -10,7 +10,7 @@ A private, local web app that sends a question to your configured AI providers i
 4. Run `npm install` once, then `npm start`.
 5. Open <http://localhost:3000>.
 
-You can configure Gemini, Groq, OpenRouter, Anonymous (OneAI), xAI (Grok), DeepSeek, Mistral, OpenAI, Anthropic (Claude), and Cohere. Gemini uses the Interactions API; Cohere uses its v2 Chat API, and the other providers use OpenAI-compatible chat completions. Set the corresponding `*_API_KEY` in `.env`; model names can be overridden with the matching `*_MODEL` variable. Anonymous (OneAI) uses `ONEAIAPIKEY_API_KEY` and defaults to `claude-sonnet-5-5`; entering `/Anonymous` as a standalone message selects it until you choose another provider. This shortcut is handled locally and is not sent as a prompt. Provider API usage may be billed by those services. In fastest mode, requests are sent to every configured provider; the app returns the first successful response and cancels outstanding requests where possible. A provider may still bill for a request it has already received.
+You can configure Gemini, Groq, OpenRouter, xAI (Grok), DeepSeek, Mistral, OpenAI, Anthropic (Claude), and Cohere. Gemini uses the Interactions API; Cohere uses its v2 Chat API, and the other providers use OpenAI-compatible chat completions. Set the corresponding `*_API_KEY` in `.env`; model names can be overridden with the matching `*_MODEL` variable. Provider API usage may be billed by those services. In fastest mode, requests are sent to every configured provider; the app returns the first successful response and cancels outstanding requests where possible. A provider may still bill for a request it has already received.
 
 Provider names and model choices do not guarantee any particular moderation behavior. Follow the provider's terms and use its service responsibly.
 
@@ -19,6 +19,10 @@ The chat composer supports up to four image, PDF, or plain-text attachments (6 M
 When OpenRouter is configured with `OPENROUTER_API_KEY`, its model menu also offers DeepSeek V4.1 Flash, GLM-5.3, Inkling 2 Mini, Qwen3.8 27B, Qwen3.8 Flash, HY4 Flash, and Gemma 4 31B. Selecting one sends the prompt only to that model through OpenRouter. Availability, model behavior, and pricing are determined by OpenRouter and its model providers; the names do not guarantee any particular moderation behavior. The default OpenRouter model can still be set with `OPENROUTER_MODEL`.
 
 Conversation history is stored in your browser's local storage. Prompts and relevant recent messages are sent to the selected provider(s) to generate answers.
+
+## Install the app
+
+The app is installable from a supported browser when served over HTTPS (Render provides HTTPS) or from `localhost`. Open the site in Chrome or Edge and use **Install app** when it appears, or use the browser's install option. On iPhone or iPad, open the site in Safari and choose **Share → Add to Home Screen**. The app shell can open offline after it has loaded once; sending messages still requires an internet connection. Conversations remain in the browser's local storage and are not synced.
 
 ## Deploy to Render
 

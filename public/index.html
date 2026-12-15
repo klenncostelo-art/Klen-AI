@@ -3,10 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff1f7">
+  <meta name="theme-color" content="#09090b">
   <meta name="description" content="Your personal AI workspace. Ask once and get the fastest available answer from your connected AI providers.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="klen">
   <title>klen — Personal AI</title>
   <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -14,10 +18,9 @@
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="/" aria-label="klen home">
         <span class="brand-mark">
-          <img src="/klen-logo-light.png" alt="" class="brand-logo">
-          <svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>
+          <img src="/klen-mark.svg" alt="" class="brand-logo">
         </span>
-        <span class="brand-name"><span class="klen-wordmark">klen</span><span class="anonymous-wordmark">ANONYMOUS</span><small class="brand-edition">CORE INTELLIGENCE</small></span>
+        <span class="brand-name"><span class="klen-wordmark">klen</span><small class="brand-edition">CORE INTELLIGENCE</small></span>
       </a>
       <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span><span class="new-chat-label">New chat</span><kbd>⌘ K</kbd></button>
 
@@ -44,12 +47,13 @@
       <header class="topbar">
         <button id="menuToggle" class="icon-button menu-toggle" aria-label="Open menu">☰</button>
         <a class="mobile-brand" href="/" aria-label="klen home">
-          <span class="mobile-brand-mark"><img src="/klen-logo-light.png" alt="" class="brand-logo"></span>
+          <span class="mobile-brand-mark"><img src="/klen-mark.svg" alt="" class="brand-logo"></span>
           <span>klen</span>
         </a>
         <button id="collapseSidebar" class="icon-button collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">◧</button>
         <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
         <div class="top-actions">
+          <button id="installApp" class="install-button" type="button" hidden>Install app</button>
           <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
         </div>
       </header>
@@ -57,8 +61,7 @@
       <section class="workspace">
         <div id="welcome" class="welcome">
           <div class="floating-logo" aria-hidden="true">
-            <img src="/klen-logo-light.png" alt="" class="hero-logo">
-            <svg class="anonymous-mark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="mask-outline" d="M24 27Q60 10 96 27L88 73Q83 94 60 107Q37 94 32 73Z"/><path class="mask-detail" d="M34 48Q45 38 56 48Q45 55 34 48ZM64 48Q75 38 86 48Q75 55 64 48ZM60 48 56 66Q60 71 64 66M60 76Q51 72 43 78Q51 91 60 82Q69 91 77 78Q69 72 60 76ZM49 96Q60 100 71 96"/></svg>
+            <img src="/klen-mark.svg" alt="" class="hero-logo">
           </div>
           <p id="welcomeOverline" class="overline">KLEN CORE · PERSONAL INTELLIGENCE</p>
           <h1>Intelligence,<br><span>without limits.</span></h1>
@@ -119,5 +122,6 @@
   </dialog>
   <div id="mobileOverlay" class="mobile-overlay"></div>
   <script src="/app.js" defer></script>
+  <script src="/pwa.js" defer></script>
 </body>
 </html>

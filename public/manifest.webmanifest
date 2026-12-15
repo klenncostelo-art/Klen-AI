@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Klen Personal AI",
+  "short_name": "Klen AI",
+  "description": "Your personal intelligence workspace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/pwa-icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
