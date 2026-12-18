@@ -1016,8 +1016,10 @@ function scrollToLatest() {
 }
 
 function updateViewportLayout() {
-  const height = window.visualViewport?.height || window.innerHeight;
+  const viewport = window.visualViewport;
+  const height = viewport?.height || window.innerHeight;
   document.documentElement.style.setProperty("--viewport-height", `${height}px`);
+  document.documentElement.style.setProperty("--viewport-offset-top", `${viewport?.offsetTop || 0}px`);
   document.documentElement.style.setProperty("--composer-height", `${elements.form.offsetHeight}px`);
 }
 
