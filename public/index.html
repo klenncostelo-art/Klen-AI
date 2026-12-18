@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#09090b">
+  <meta name="theme-color" content="#06070c">
   <meta name="description" content="Your personal AI workspace. Ask once and get the fastest available answer from your connected AI providers.">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,119 +13,206 @@
   <link rel="icon" type="image/svg+xml" href="/klen-mark.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="is-lobby" data-ai="idle">
+  <!-- Icon sprite: every icon in the UI is referenced from here -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3.2"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect width="13" height="13" x="9" y="9" rx="2.5"/><path d="M5 15c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+      <symbol id="i-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M9 3v18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></symbol>
+      <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 15V3M7 10l5 5 5-5M5 21h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Ambient layers: purely decorative, behind everything -->
+  <div class="ambient" aria-hidden="true">
+    <i class="aurora aurora-a"></i>
+    <i class="aurora aurora-b"></i>
+    <i class="aurora aurora-c"></i>
+    <i class="ambient-grid"></i>
+    <i class="ambient-spot" id="ambientSpot"></i>
+  </div>
+
   <div class="layout">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="/" aria-label="klen home">
-        <span class="brand-mark">
-          <img src="/klen-mark.svg" alt="" class="brand-logo">
-        </span>
-        <span class="brand-name"><span class="klen-wordmark">klen</span><small class="brand-edition">CORE INTELLIGENCE</small></span>
+        <span class="brand-mark"><img src="/klen-mark.svg" alt="" class="brand-logo"></span>
+        <span class="brand-name"><span class="klen-wordmark">klen</span><small class="brand-edition">Core intelligence</small></span>
       </a>
-      <button class="new-chat" id="newChat"><span aria-hidden="true">＋</span><span class="new-chat-label">New chat</span><kbd>⌘ K</kbd></button>
+      <button class="new-chat" id="newChat" type="button"><svg class="ic"><use href="#i-plus"/></svg><span class="new-chat-label">New chat</span><kbd>⌘ K</kbd></button>
 
-      <div class="section-heading">YOUR SPACE</div>
       <label class="search-box">
-        <span aria-hidden="true">⌕</span>
-        <input id="searchChats" type="search" placeholder="Search conversations">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="searchChats" type="search" placeholder="Search conversations" aria-label="Search conversations">
         <kbd>/</kbd>
       </label>
       <div id="chatList" class="chat-list" aria-label="Conversation history"></div>
 
       <div class="network">
-        <div class="section-heading network-heading">AI NETWORK <button id="refreshProviders" class="icon-button" title="Refresh providers" aria-label="Refresh providers">↻</button></div>
+        <div class="side-heading network-heading"><span>Providers</span> <button id="refreshProviders" class="icon-button" type="button" title="Refresh providers" aria-label="Refresh providers"><svg class="ic"><use href="#i-refresh"/></svg></button></div>
         <div id="providerList" class="provider-list"><p class="muted small">Checking your providers…</p></div>
       </div>
       <div class="sidebar-footer">
-        <span class="privacy-icon" aria-hidden="true">◉</span>
+        <span class="privacy-icon" aria-hidden="true"><svg class="ic"><use href="#i-shield"/></svg></span>
         <div><strong>Private workspace</strong><small>History stays on this device</small></div>
-        <button id="settingsToggle" class="icon-button settings-button" type="button" aria-label="Workspace settings" title="Workspace settings">⚙</button>
+        <button id="settingsToggle" class="icon-button settings-button" type="button" aria-label="Workspace settings" title="Workspace settings"><svg class="ic"><use href="#i-sliders"/></svg></button>
       </div>
     </aside>
 
-    <main class="main">
-      <header class="topbar">
-        <button id="menuToggle" class="icon-button menu-toggle" aria-label="Open menu">☰</button>
+    <main class="main" id="main">
+      <header class="topbar" id="topbar">
+        <button id="menuToggle" class="icon-button menu-toggle" type="button" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
         <a class="mobile-brand" href="/" aria-label="klen home">
           <span class="mobile-brand-mark"><img src="/klen-mark.svg" alt="" class="brand-logo"></span>
           <span>klen</span>
         </a>
-        <button id="collapseSidebar" class="icon-button collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">◧</button>
-        <div class="breadcrumb"><span>Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
+        <button id="collapseSidebar" class="icon-button collapse-toggle" type="button" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl/⌘ B)" aria-expanded="true"><svg class="ic"><use href="#i-panel"/></svg></button>
+        <div class="breadcrumb"><span class="crumb-root">Personal workspace</span><span class="breadcrumb-divider">/</span><strong id="currentTitle">New chat</strong></div>
         <div class="top-actions">
-          <button id="installApp" class="install-button" type="button">Install app</button>
-          <a class="top-link" href="#privacy">Private by design <span aria-hidden="true">↗</span></a>
+          <span class="ai-status" id="aiStatus" role="status"><i class="ai-dot"></i><span id="aiStatusText">Checking providers</span></span>
+          <button id="installApp" class="install-button" type="button"><svg class="ic"><use href="#i-install"/></svg><span>Install app</span></button>
         </div>
       </header>
 
-      <section class="workspace">
+      <section class="workspace" id="workspace">
         <div id="welcome" class="welcome">
-          <div class="floating-logo" aria-hidden="true">
-            <img src="/klen-mark.svg" alt="" class="hero-logo">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="greeting" id="greeting">Hello</p>
+              <h1 id="heroTitle" class="hero-title">What are we working out?</h1>
+              <p class="hero-status" id="heroStatus">Checking which providers are connected…</p>
+            </div>
+            <div class="core" id="core" data-state="idle">
+              <div class="core-halo"></div>
+              <div class="core-ring core-ring-outer"></div>
+              <div class="core-ring core-ring-inner"></div>
+              <div class="core-orbit" id="coreNodes" role="group" aria-label="Connected AI providers"></div>
+              <button class="core-center" id="coreCenter" type="button" aria-label="Use the fastest available provider">
+                <span class="core-orb"></span>
+                <span class="core-label" id="coreLabel">Fastest</span>
+              </button>
+              <p class="core-tip" id="coreTip" aria-hidden="true"></p>
+            </div>
           </div>
-          <p id="welcomeOverline" class="overline">KLEN CORE · PERSONAL INTELLIGENCE</p>
-          <h1>Intelligence,<br><span>without limits.</span></h1>
-          <p class="welcome-copy">Your personal intelligence system.<br>Think, create, explore, and build with AI.</p>
-          <div class="hero-product" aria-hidden="true">
-            <div class="hero-orbit orbit-one"></div>
-            <div class="hero-orbit orbit-two"></div>
+
+          <!-- The one composer form lives here in the lobby and moves to the bottom of the screen in a chat -->
+          <div id="composerSlot" class="composer-slot">
+            <form id="chatForm" class="composer">
+              <div id="notice" class="notice" role="status" hidden></div>
+              <div id="editNotice" class="edit-notice" hidden><svg class="ic"><use href="#i-pencil"/></svg><span>Editing your message</span> <button id="cancelEdit" type="button">Cancel</button></div>
+              <div class="composer-box" id="composerBox">
+                <div id="attachmentPreview" class="attachment-preview" aria-label="Selected attachments" hidden></div>
+                <textarea id="message" rows="1" maxlength="12000" placeholder="Ask anything..." aria-label="Your message"></textarea>
+                <div class="composer-tools">
+                  <div class="tools-left">
+                    <button id="attachFiles" class="tool-btn" type="button" aria-label="Attach images, PDFs, or text files" title="Attach images, PDFs, or text files">
+                      <svg class="ic"><use href="#i-clip"/></svg><span class="tool-label">Files</span>
+                    </button>
+                    <button id="openCamera" class="tool-btn" type="button" aria-label="Take a photo" title="Take a photo">
+                      <svg class="ic"><use href="#i-camera"/></svg><span class="tool-label">Camera</span>
+                    </button>
+                    <button id="voiceInput" class="tool-btn" type="button" aria-label="Dictate your message" aria-pressed="false" title="Dictate (uses your browser's speech recognition)" hidden>
+                      <svg class="ic"><use href="#i-mic"/></svg><span class="tool-label">Dictate</span>
+                    </button>
+                    <input id="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain,text/csv,application/json,.md,.txt,.csv,.json" multiple hidden>
+                    <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+                  </div>
+                  <div class="tools-right">
+                    <div class="model-picker" id="modelPicker">
+                      <button id="modelButton" class="model-button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="modelMenu" title="Choose a provider or model (Alt M)">
+                        <i class="model-dot"></i><span id="modelLabel">Fastest</span><svg class="ic chev"><use href="#i-chevron"/></svg>
+                      </button>
+                      <div id="modelMenu" class="model-menu" role="listbox" aria-label="Choose an AI provider or model" hidden></div>
+                      <select id="providerChoice" class="visually-hidden" tabindex="-1" aria-hidden="true">
+                        <option value="fastest">Fastest available</option>
+                      </select>
+                    </div>
+                    <button id="stopGeneration" class="stop-button" type="button" aria-label="Stop generating" title="Stop generating (Esc)" hidden><svg class="ic"><use href="#i-stop"/></svg><span>Stop</span></button>
+                    <button id="send" class="send-button" type="submit" aria-label="Send message" title="Send (Enter)"><svg class="ic"><use href="#i-send"/></svg></button>
+                  </div>
+                </div>
+              </div>
+              <p id="privacy" class="composer-hint">
+                <span class="hint-keys"><kbd>Enter</kbd> send <kbd>Shift</kbd><kbd>Enter</kbd> new line</span>
+                <span class="hint-note">Files go with this message. Fastest mode may send it to several providers; usage may incur charges.</span>
+              </p>
+            </form>
           </div>
-          <div class="suggestions">
-            <button data-prompt="Help me think through an idea I'm working on."><span aria-hidden="true">✳</span><b>Explore an idea</b><small>Turn a first thought into a clear plan</small></button>
-            <button data-prompt="Explain a complicated topic in a simple, clear way."><span aria-hidden="true">⌘</span><b>Understand something</b><small>Make a complex topic feel simple</small></button>
-            <button data-prompt="Help me write a polished message. Ask me what it's about first."><span aria-hidden="true">↗</span><b>Start creating</b><small>Find the right words, from a blank page</small></button>
+
+          <div class="lobby-block" id="lobbyTools">
+            <div class="mode-rail" id="modeRail" role="group" aria-label="Ways to start">
+              <!-- Mode panels are built from MODES in app.js -->
+            </div>
+          </div>
+          <div class="lobby-block suggest-block">
+            <button class="suggest-shuffle" id="suggestShuffle" type="button"><svg class="ic"><use href="#i-shuffle"/></svg><span>More ideas</span></button>
+            <ul class="suggest-list" id="suggestList" aria-live="polite"></ul>
+          </div>
+          <div class="lobby-block recent-block" id="recentBlock" hidden>
+            <h2 class="block-title">Pick up where you left off</h2>
+            <div class="recent-list" id="recentList"></div>
           </div>
         </div>
         <section id="conversation" class="conversation" aria-live="polite"></section>
       </section>
-
-      <form id="chatForm" class="composer">
-        <div id="notice" class="notice" role="status" hidden></div>
-        <div id="editNotice" class="edit-notice" hidden>Editing your message <button id="cancelEdit" type="button">Cancel</button></div>
-        <div class="composer-box">
-          <div id="attachmentPreview" class="attachment-preview" aria-label="Selected attachments" hidden></div>
-          <textarea id="message" rows="1" maxlength="12000" placeholder="Ask anything..." aria-label="Your message"></textarea>
-          <div class="composer-tools">
-            <div class="attachment-tools">
-              <button id="attachFiles" class="attachment-button" type="button" aria-label="Attach images, PDFs, or text files">
-                <span aria-hidden="true">＋</span> Files
-              </button>
-              <button id="openCamera" class="attachment-button" type="button" aria-label="Take a photo">
-                <span aria-hidden="true">◎</span> Camera
-              </button>
-              <input id="fileInput" type="file" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf,text/plain,text/csv,application/json,.md,.txt,.csv,.json" multiple hidden>
-              <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
-            </div>
-            <div class="tool-group">
-              <span class="network-indicator"><i></i> <span id="connectedCount">Finding AI providers</span></span>
-              <label class="provider-select-label" for="providerChoice">·</label>
-              <select id="providerChoice" aria-label="Choose an AI provider or model">
-                <option value="fastest">Fastest available</option>
-              </select>
-            </div>
-            <div class="send-tools"><span class="keyboard-hint">Enter to send · Shift + Enter for a new line</span><button id="stopGeneration" class="stop-button" type="button" aria-label="Stop generating" hidden>Stop</button><button id="send" class="send-button" type="submit" aria-label="Send message"><span aria-hidden="true">↑</span></button></div>
-          </div>
-        </div>
-        <p id="privacy" class="composer-disclaimer">Files go with this message. Fastest mode may send it to multiple providers; usage may incur charges.</p>
-      </form>
+      <button id="jumpLatest" class="jump-latest" type="button" aria-label="Jump to latest message" hidden><svg class="ic"><use href="#i-down"/></svg><span>Latest</span></button>
     </main>
   </div>
+
   <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
     <div class="settings-header">
-      <div><p class="overline">YOUR WORKSPACE</p><h2 id="settingsTitle">Settings</h2></div>
-      <button id="closeSettings" class="icon-button" type="button" aria-label="Close settings">×</button>
+      <div><p class="dialog-kicker">Your workspace</p><h2 id="settingsTitle">Settings</h2></div>
+      <button id="closeSettings" class="icon-button" type="button" aria-label="Close settings"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <p class="settings-intro">A few useful details about how this private workspace works.</p>
-    <div class="settings-row"><span><strong>Conversation history</strong><small>Stored locally in this browser. It is not synced to an account.</small></span><b>ON DEVICE</b></div>
-    <div class="settings-row"><span><strong>Keyboard shortcuts</strong><small><kbd>Enter</kbd> send · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> new chat</small></span></div>
+    <div class="settings-row"><span><strong>Conversation history</strong><small>Stored locally in this browser. It is not synced to an account.</small></span><b>On device</b></div>
+    <div class="settings-row"><span><strong>Answers</strong><small>Each reply arrives in one piece once a provider finishes. It isn't streamed word by word.</small></span></div>
+    <div class="settings-row"><span><strong>Dictation</strong><small>Where your browser supports it, the microphone button uses the browser's own speech recognition, which may send audio to its provider.</small></span></div>
+    <div class="settings-row"><span><strong>Keyboard shortcuts</strong>
+      <small class="shortcut-list">
+        <span><kbd>Enter</kbd> send</span>
+        <span><kbd>Shift</kbd> + <kbd>Enter</kbd> new line</span>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> new chat</span>
+        <span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>B</kbd> toggle sidebar</span>
+        <span><kbd>Alt</kbd> + <kbd>M</kbd> choose model</span>
+        <span><kbd>↑</kbd> in an empty box edits your last message</span>
+        <span><kbd>/</kbd> search conversations</span>
+        <span><kbd>Esc</kbd> stop generating or close menus</span>
+      </small></span></div>
     <div class="settings-actions"><button id="clearHistory" class="clear-history" type="button">Clear all conversations</button><button id="settingsDone" class="settings-done" type="button">Done</button></div>
   </dialog>
   <dialog id="installDialog" class="settings-dialog install-dialog" aria-labelledby="installTitle">
     <div class="settings-header">
-      <div><p class="overline">KLEN FOR YOUR DEVICE</p><h2 id="installTitle">Install Klen</h2></div>
-      <button id="closeInstall" class="icon-button" type="button" aria-label="Close install instructions">×</button>
+      <div><p class="dialog-kicker">Klen for your device</p><h2 id="installTitle">Install Klen</h2></div>
+      <button id="closeInstall" class="icon-button" type="button" aria-label="Close install instructions"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <p id="installInstructions" class="settings-intro"></p>
     <ol id="installSteps" class="install-steps"></ol>

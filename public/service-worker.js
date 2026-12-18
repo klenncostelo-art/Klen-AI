@@ -1,4 +1,4 @@
-const CACHE_NAME = "klen-app-shell-v1";
+const CACHE_NAME = "klen-app-shell-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -10,7 +10,10 @@ const APP_SHELL = [
   "/pwa-icon.svg",
   "/pwa-icon-192.png",
   "/pwa-icon-512.png",
-  "/apple-touch-icon.png"
+  "/apple-touch-icon.png",
+  "/fonts/bricolage-grotesque-latin-wght-normal.woff2",
+  "/fonts/geist-latin-wght-normal.woff2",
+  "/fonts/geist-mono-latin-wght-normal.woff2"
 ];
 
 self.addEventListener("install", event => {
