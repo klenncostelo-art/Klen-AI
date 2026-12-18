@@ -1109,8 +1109,7 @@ function selectedOptionLabel() {
 }
 
 function renderHeroText() {
-  const hour = new Date().getHours();
-  elements.greeting.textContent = hour < 5 ? "Still up?" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  elements.greeting.textContent = "🎁 Happy Holidays";
 
   const choice = elements.providerChoice.value;
   const ready = readyProviders();
